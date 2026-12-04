@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뉴욕영어 진단평가 채점 및 리포트 시스템 (A·B·C·D형)</title>
+  <style>
+    :root {
+      --bg-page: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F8FAFC;
+      --border-light: #E2E8F0;
+      --border-mid: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-light: #64748B;
+      --indigo: #4F46E5;
+      --indigo-dark: #3730A3;
+      --indigo-soft: #EEF2FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4F46E5, #3730A3);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .form-switcher {
+      display: inline-flex;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .form-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .form-btn:hover {
+      background: #E2E8F0;
+      color: var(--text-main);
+    }
+
+    .form-btn.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    .btn-indigo:hover {
+      background: var(--indigo-dark);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    .btn-emerald:hover {
+      background: #047857;
+    }
+
+    .btn-rose-soft {
+      background: var(--rose-soft);
+      color: #9F1239;
+      border-color: #FECDD3;
+    }
+
+    .btn-rose-soft:hover {
+      background: #FFE4E6;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-color: var(--border-mid);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-soft);
+    }
+
+    .btn-soft-indigo {
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border-color: #C7D2FE;
+    }
+
+    .btn-soft-indigo:hover {
+      background: #E0E7FF;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 440px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form Inputs */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-mid);
+      font-size: 13px;
+      color: var(--text-main);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Dropzone */
+    .photo-dropzone {
+      border: 2px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg-soft);
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .photo-dropzone.dragover {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    /* Answer Grid */
+    .domain-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .domain-tab-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .domain-tab-btn.active {
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border-color: #C7D2FE;
+    }
+
+    .answer-scroll {
+      max-height: 490px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .q-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .q-row.focused {
+      border-color: var(--indigo);
+      background: #F5F7FF;
+    }
+
+    .q-row.uncertain {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+    }
+
+    .choice-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-mid);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .choice-btn:hover {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+    }
+
+    .choice-btn.selected {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+
+    .choice-clear {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-soft);
+      color: var(--text-light);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .choice-clear.selected {
+      background: #E2E8F0;
+      color: var(--text-main);
+    }
+
+    /* Badges */
+    .badge-good { background: #DCFCE7; color: #166534; }
+    .badge-mid { background: #DBEAFE; color: #1E40AF; }
+    .badge-weak { background: #FFE4E6; color: #9F1239; }
+    .badge-warn { background: #FEF3C7; color: #92400E; border-radius: 999px; font-weight: 800; }
+    .badge-form { background: var(--indigo-soft); color: var(--indigo-dark); padding: 2px 8px; border-radius: 999px; font-weight: 800; }
+
+    /* View Tabs */
+    .view-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: #FFFFFF;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      gap: 4px;
+    }
+
+    .view-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .view-tab-btn.active {
+      background: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    /* Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-box {
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg-soft);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      font-weight: 800;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    /* A4 Report Preview */
+    .a4-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .a4-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      background: #FFFFFF;
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      padding: 14mm;
+      box-shadow: var(--shadow-md);
+      color: #0F172A;
+    }
+
+    /* Toast */
+    .toast-bar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      max-width: 440px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast-green {
+      background: #065F46;
+      color: #FFFFFF;
+      border: 1px solid #10B981;
+    }
+
+    .toast-orange {
+      background: #9A3412;
+      color: #FFFFFF;
+      border: 1px solid #F97316;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    #teacherPrintContainer {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+
+      .no-print, .app-header, .left-column, .view-toolbar, #teacherViewSection, .toast-bar, .modal-backdrop {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+
+      body.print-mode-parent #parentViewSection {
+        display: block !important;
+      }
+
+      body.print-mode-parent .a4-wrapper {
+        gap: 0 !important;
+      }
+
+      body.print-mode-parent .a4-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        min-height: 296mm !important;
+        page-break-after: always;
+      }
+
+      body.print-mode-parent .a4-sheet:last-child {
+        page-break-after: auto;
+      }
+
+      body.print-mode-teacher #parentViewSection {
+        display: none !important;
+      }
+
+      body.print-mode-teacher #teacherPrintContainer {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation & Form Selector -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge">NY</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:16px;font-weight:900;">뉴욕영어 진단평가 채점 · 리포트</strong>
+            <span id="headerFormBadge" class="badge-form" style="font-size:12px;">D형(가) · 중3 과정</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-light);">교사용 프로토콜 준수 · 총 40문항 (어휘 15 · 문법 15 · 독해 10)</div>
+        </div>
+      </div>
+
+      <div class="form-switcher" role="group" aria-label="시험지 유형 선택">
+        <button type="button" data-action="select-form" data-form="A" class="form-btn" id="formBtn-A">A형(가) 초등</button>
+        <button type="button" data-action="select-form" data-form="B" class="form-btn" id="formBtn-B">B형(가) 중1</button>
+        <button type="button" data-action="select-form" data-form="C" class="form-btn" id="formBtn-C">C형(가) 중2</button>
+        <button type="button" data-action="select-form" data-form="D" class="form-btn active" id="formBtn-D">D형(가) 중3</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" data-action="open-diagnostics" class="btn btn-outline btn-sm">연결 점검</button>
+        <button type="button" data-action="open-records" class="btn btn-soft-indigo btn-sm">
+          저장 기록 (<span id="recordCountBadge">0</span>)
+        </button>
+        <button type="button" data-action="new-student" class="btn btn-indigo btn-sm">+ 새 학생 입력</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Student Info, Photo OCR, Answer Sheet Input -->
+    <section class="left-column no-print" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- 1. Student Info Card -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>1. 학생 기본 정보</span>
+          <span id="formTargetHint" style="font-size:11px;font-weight:700;color:var(--indigo);">가정법·분사구문·관계사 심화</span>
+        </h2>
+        <div class="meta-grid">
+          <div class="field-group">
+            <label class="field-label" for="studentName">학생 이름 *</label>
+            <input id="studentName" type="text" class="field-input" placeholder="예: 김민준" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="studentSchool">학교</label>
+            <input id="studentSchool" type="text" class="field-input" placeholder="예: 뉴욕중학교" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="studentGrade">학년</label>
+            <select id="studentGrade" class="field-input">
+              <option value="초3">초3</option>
+              <option value="초4">초4</option>
+              <option value="초5">초5</option>
+              <option value="초6">초6</option>
+              <option value="중1">중1</option>
+              <option value="중2">중2</option>
+              <option value="중3" selected>중3</option>
+              <option value="예비고1">예비고1</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="studentClass">반</label>
+            <input id="studentClass" type="text" class="field-input" placeholder="예: M3-A반" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="testDate">응시일</label>
+            <input id="testDate" type="date" class="field-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="examType">평가 구분</label>
+            <select id="examType" class="field-input">
+              <option value="정기평가">정기평가</option>
+              <option value="신입생 레벨테스트">신입생 레벨테스트</option>
+              <option value="재응시 (단계 조정)">재응시 (단계 조정)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Answer Sheet Photo Upload & OCR -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>2. 답안지 사진 촬영 · 업로드</span>
+          <span style="font-size:11px;color:var(--text-light);">AI 자동 판독 및 대조</span>
+        </h2>
+        <div id="photoDropZone" class="photo-dropzone">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+            답안지 표 전체와 이름 칸이 나오도록 밝은 곳에서 위에서 촬영해 주세요.
+          </div>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" data-action="trigger-camera" class="btn btn-indigo btn-sm">📷 카메라로 촬영</button>
+            <button type="button" data-action="trigger-upload" class="btn btn-outline btn-sm">🖼️ 사진 파일 업로드</button>
+          </div>
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="uploadInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div id="ocrLoadingBox" class="hidden" style="margin-top:10px;padding:10px;border-radius:10px;background:var(--indigo-soft);color:var(--indigo-dark);font-size:12px;font-weight:700;text-align:center;">
+          답안지 손글씨 번호를 분석하고 있습니다...
+        </div>
+
+        <div id="ocrStatusBanner" class="hidden" style="margin-top:10px;padding:10px;border-radius:10px;font-size:12px;line-height:1.5;"></div>
+
+        <div id="photoPreviewContainer" class="hidden" style="margin-top:10px;border:1px solid var(--border-light);border-radius:10px;padding:8px;background:#FFFFFF;">
+          <img id="previewImg" alt="업로드된 답안지 미리보기" style="width:100%;max-height:190px;object-fit:contain;border-radius:8px;background:#F8FAFC;" />
+          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px;">
+            <button type="button" data-action="open-zoom" class="btn btn-soft-indigo btn-sm">🔍 크게 보기</button>
+            <button type="button" data-action="remove-photo" class="btn btn-rose-soft btn-sm">사진 지우기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 40-Question Answer Input -->
+      <div class="card">
+        <div class="card-title">
+          <span>3. 답안 입력 (<span id="answeredCountText">0 / 40</span>)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" data-action="fill-sample" class="btn btn-outline btn-sm">예시 답안</button>
+            <button type="button" data-action="clear-answers" class="btn btn-rose-soft btn-sm">초기화</button>
+          </div>
+        </div>
+
+        <div style="font-size:11px;color:var(--text-light);margin-bottom:8px;">
+          키보드 숫자 <strong>1~5</strong>를 누르면 다음 문항으로 자동 이동합니다. 빈칸·중복 표기는 <strong>비움</strong>으로 둡니다.
+        </div>
+
+        <div class="domain-tabs">
+          <button type="button" data-action="jump-question" data-q="1" class="domain-tab-btn active">I. 어휘 (1~15)</button>
+          <button type="button" data-action="jump-question" data-q="16" class="domain-tab-btn">II. 문법 (16~30)</button>
+          <button type="button" data-action="jump-question" data-q="31" class="domain-tab-btn">III. 독해 (31~40)</button>
+        </div>
+
+        <div id="answerGridContainer" class="answer-scroll"></div>
+
+        <div style="margin-top:12px;">
+          <button type="button" data-action="save-record" class="btn btn-emerald" style="width:100%;padding:11px;font-size:14px;">
+            💾 결과 저장 및 기록 보관
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Teacher Dashboard & Parent A4 2-Page Report -->
+    <section style="min-width:0;">
+      <!-- View Switcher & Print Toolbar -->
+      <div class="view-toolbar no-print">
+        <div class="view-tabs">
+          <button type="button" id="tabTeacherBtn" data-action="switch-tab" data-tab="teacher" class="view-tab-btn active">
+            교사용 상세 채점표
+          </button>
+          <button type="button" id="tabParentBtn" data-action="switch-tab" data-tab="parent" class="view-tab-btn">
+            학부모 리포트 (A4 2쪽)
+          </button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnPrintTeacher" data-action="print-teacher" class="btn btn-rose-soft btn-sm">
+            🖨️ 교사용 채점·정오표 인쇄
+          </button>
+          <button type="button" id="btnPrintParent" data-action="print-parent" class="btn btn-indigo btn-sm">
+            📄 학부모 리포트 인쇄 / PDF 저장
+          </button>
+          <button type="button" id="btnPrintPopup" data-action="print-popup" class="btn btn-outline btn-sm" title="미리보기 창에서 인쇄가 차단될 때 사용">
+            ↗ 새 창 인쇄
+          </button>
+        </div>
+      </div>
+
+      <!-- Teacher Detailed Assessment View -->
+      <div id="teacherViewSection" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div style="background:#FFF1F2;border:1px solid #FECDD3;color:#9F1239;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:12px;">
+            🔒 보안 안내: 이 화면에는 정답과 문항별 정오표가 포함되어 있습니다. 학생과 학부모에게는 [학부모 리포트]만 전달하세요.
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box" style="background:var(--indigo-soft);border-color:#C7D2FE;">
+              <div style="font-size:11px;font-weight:700;color:var(--indigo-dark);">도달 과정 수준</div>
+              <div id="summaryLevelTitle" style="font-size:17px;font-weight:900;color:#1E1B4B;margin-top:3px;">중2 과정 다지기</div>
+              <div id="summaryCourseSub" style="font-size:11px;color:var(--text-muted);margin-top:2px;">D형(가) · 중3 과정</div>
+            </div>
+            <div class="kpi-box">
+              <div style="font-size:11px;font-weight:700;color:var(--text-light);">총 맞힌 문항 (오차 ±3)</div>
+              <div style="font-size:22px;font-weight:900;color:var(--text-main);margin-top:2px;">
+                <span id="summaryTotalScore">0</span> <span style="font-size:13px;color:var(--text-light);">/ 40</span>
+              </div>
+            </div>
+            <div class="kpi-box">
+              <div style="font-size:11px;font-weight:700;color:var(--text-light);">어휘 · 문법 득점</div>
+              <div style="font-size:14px;font-weight:800;margin-top:5px;">
+                어휘 <span id="summaryVocabScore" style="color:var(--indigo);">0 / 15</span> · 문법 <span id="summaryGrammarScore" style="color:var(--indigo);">0 / 15</span>
+              </div>
+            </div>
+            <div class="kpi-box">
+              <div style="font-size:11px;font-weight:700;color:var(--text-light);">독해 득점</div>
+              <div id="summaryReadingScore" style="font-size:18px;font-weight:900;color:var(--emerald);margin-top:3px;">0 / 10</div>
+            </div>
+          </div>
+
+          <div id="protocolAlertBox" class="hidden" style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:12px;"></div>
+
+          <div id="specialReadinessBox"></div>
+
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">세부 평가 항목별 성취도 (우수 · 보통 · 보완)</div>
+          <div id="subSkillGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>문항별 정오표 및 지도 포인트 (1~40번)</span>
+            <button type="button" id="wrongOnlyBtn" data-action="toggle-wrong-only" class="btn btn-outline btn-sm">
+              오답 문항만 보기
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:52px;">번호</th>
+                  <th style="width:64px;">영역</th>
+                  <th style="width:70px;">학생답</th>
+                  <th style="width:120px;">정답</th>
+                  <th style="width:56px;">정오</th>
+                  <th>평가 개념 및 지도 포인트</th>
+                </tr>
+              </thead>
+              <tbody id="teacherItemsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parent Report View (A4 2 Pages) -->
+      <div id="parentViewSection" class="hidden">
+        <div class="a4-wrapper">
+          <article id="reportPage1" class="a4-sheet"></article>
+          <article id="reportPage2" class="a4-sheet"></article>
+        </div>
+      </div>
+
+      <!-- Hidden Teacher Print Container -->
+      <div id="teacherPrintContainer"></div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toastBar" class="toast-bar toast-green hidden no-print">
+    <span id="toastMessage"></span>
+    <button type="button" data-action="hide-toast" style="background:none;border:none;color:#FFFFFF;font-weight:900;cursor:pointer;">✕</button>
+  </div>
+
+  <!-- Saved Records Modal -->
+  <div id="recordsModal" data-action="close-modal-backdrop" class="modal-backdrop hidden no-print">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:17px;font-weight:900;">저장된 학생 채점 기록</h3>
+        <button type="button" data-action="close-records" class="btn btn-outline btn-sm">닫기</button>
+      </div>
+      <div id="recordsListContainer"></div>
+    </div>
+  </div>
+
+  <!-- Connection & Self-Test Diagnostics Modal -->
+  <div id="diagnosticsModal" data-action="close-modal-backdrop" class="modal-backdrop hidden no-print">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:17px;font-weight:900;">연결 · 기능 자가 점검</h3>
+        <button type="button" data-action="close-diagnostics" class="btn btn-outline btn-sm">닫기</button>
+      </div>
+      <div id="diagnosticsList"></div>
+      <div style="border-top:1px solid var(--border-light);padding-top:12px;margin-top:12px;">
+        <label class="field-label" for="customApiKeyInput">Gemini API 키 (선택 사항 · 단독 브라우저 실행 시 답안지 사진 자동 판독용)</label>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+          <input id="customApiKeyInput" type="password" class="field-input" style="flex:1;min-width:200px;" placeholder="AIzaSy..." />
+          <button type="button" data-action="save-api-key" class="btn btn-indigo btn-sm">키 저장</button>
+          <button type="button" data-action="clear-api-key" class="btn btn-outline btn-sm">지우기</button>
+          <button type="button" data-action="recheck-diagnostics" class="btn btn-soft-indigo btn-sm">다시 점검</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div id="imageZoomModal" data-action="close-zoom-canvas" class="modal-backdrop hidden no-print">
+    <div style="background:#0F172A;border-radius:16px;width:94vw;max-width:1000px;height:86vh;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="padding:10px 14px;background:#1E293B;color:#FFFFFF;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:700;">답안지 원본 대조 확대 보기 (<span id="zoomLabel">100%</span>)</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" data-action="zoom-out" class="btn btn-outline btn-sm">- 축소</button>
+          <button type="button" data-action="zoom-reset" class="btn btn-outline btn-sm">100%</button>
+          <button type="button" data-action="zoom-in" class="btn btn-outline btn-sm">+ 확대</button>
+          <button type="button" data-action="close-zoom" class="btn btn-rose-soft btn-sm">닫기</button>
+        </div>
+      </div>
+      <div style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;">
+        <img id="zoomModalImg" alt="확대된 답안지" style="max-width:100%;max-height:100%;transition:transform 0.15s ease;transform-origin:center center;" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================================================================
+      // 1. COMPLETE VERIFIED QUESTION BANKS FOR A형, B형, C형, D형 (가)
+      // ===================================================================
+      const FORM_CONFIGS = {
+        A: {
+          code: 'A',
+          label: 'A형(가)',
+          courseName: '초등 과정',
+          targetDesc: 'be동사, 일반동사, 과거형, 진행형, 비교급, 조동사',
+          defaultGrade: '초5',
+          nextForm: 'B형(가)',
+          prevForm: null,
+          levels: {
+            mastery: '초등 과정 완성',
+            upper: '초등 고학년 과정',
+            mid: '초등 중학년 과정',
+            intro: '초등 기초 과정',
+            foundation: '초등 기초 다지기'
+          },
+          stages: { mastery: 4, upper: 3, mid: 3, intro: 2, foundation: 1 },
+          questions: [
+            // I. 어휘 (1~15)
+            { num: 1, domain: '어휘', subGroup: '기초 명사·장소', answer: 2, answerText: '② 부엌', tag: '기초 단어 뜻', note: 'kitchen = 부엌' },
+            { num: 2, domain: '어휘', subGroup: '수·철자 어휘', answer: 4, answerText: '④ eighty', tag: '숫자 철자', note: '80 = eighty (18 eighteen, 8th eighth)' },
+            { num: 3, domain: '어휘', subGroup: '유의어·반의어', answer: 3, answerText: '③ large', tag: '유의어 찾기', note: 'big(큰)의 유의어는 large' },
+            { num: 4, domain: '어휘', subGroup: '형용사 문맥', answer: 1, answerText: '① dangerous', tag: '문맥 어휘', note: '강에서 수영하지 말라는 맥락이므로 dangerous(위험한)' },
+            { num: 5, domain: '어휘', subGroup: '기초 명사·장소', answer: 5, answerText: '⑤ zoo', tag: '영영 풀이', note: '많은 동물을 볼 수 있는 곳 = zoo(동물원)' },
+            { num: 6, domain: '어휘', subGroup: '기초 명사·장소', answer: 1, answerText: '① breakfast', tag: '생활 어휘', note: '아침 7시에 먹는 식사 = breakfast(아침식사)' },
+            { num: 7, domain: '어휘', subGroup: '유의어·반의어', answer: 2, answerText: '② early', tag: '반의어 찾기', note: 'late(늦게)의 반대말은 early(일찍)' },
+            { num: 8, domain: '어휘', subGroup: '유의어·반의어', answer: 3, answerText: '③ happy - glad', tag: '단어 관계', note: '나머지는 반의어 관계, happy-glad만 유의어 관계' },
+            { num: 9, domain: '어휘', subGroup: '기초 명사·장소', answer: 4, answerText: '④ pencil', tag: '범주 분류', note: '사과·바나나·포도·오렌지는 과일, pencil은 학용품' },
+            { num: 10, domain: '어휘', subGroup: '형용사 문맥', answer: 5, answerText: '⑤ thirsty', tag: '감정·상태 형용사', note: '물을 원하므로 thirsty(목마른)' },
+            { num: 11, domain: '어휘', subGroup: '기초 명사·장소', answer: 2, answerText: '② helmet', tag: '생활 명사', note: '자전거를 탈 때 쓰는 것 = helmet(헬멧)' },
+            { num: 12, domain: '어휘', subGroup: '형용사 문맥', answer: 3, answerText: '③ honest', tag: '성격 형용사', note: '거짓말을 절대 하지 않으므로 honest(정직한)' },
+            { num: 13, domain: '어휘', subGroup: '형용사 문맥', answer: 2, answerText: '② crowded', tag: '영영 풀이', note: '한 장소에 사람이 너무 많은 = crowded(붐비는)' },
+            { num: 14, domain: '어휘', subGroup: '기초 동사', answer: 1, answerText: '① 빌리다', tag: '기초 동사 뜻', note: 'borrow = 빌리다 (빌려주다는 lend)' },
+            { num: 15, domain: '어휘', subGroup: '유의어·반의어', answer: 4, answerText: '④ empty', tag: '반의어 유추', note: 'hot:cold 반의어 관계이므로 full(가득 찬)의 반의어 empty(빈)' },
+            // II. 문법 (16~30)
+            { num: 16, domain: '문법', subGroup: 'be동사·일반동사', answer: 4, answerText: '④ She (is) my sister.', tag: 'be동사 수일치', note: '1·2·3·5번은 복수 주어이므로 are, 4번 She는 단수이므로 is' },
+            { num: 17, domain: '문법', subGroup: 'be동사·일반동사', answer: 3, answerText: '③ He don\'t like milk.', tag: '일반동사 부정문', note: '3인칭 단수 He의 부정은 doesn\'t like를 사용함' },
+            { num: 18, domain: '문법', subGroup: 'be동사·일반동사', answer: 2, answerText: '② plays', tag: '3인칭 단수 현재', note: 'every Sunday 반복 습관 + 3인칭 단수 주어 -> plays' },
+            { num: 19, domain: '문법', subGroup: '시제·진행형', answer: 1, answerText: '① went', tag: '불규칙 과거형', note: 'last weekend(지난 주말) 과거 시제이므로 go의 과거 went' },
+            { num: 20, domain: '문법', subGroup: '시제·진행형', answer: 5, answerText: '⑤ do', tag: '과거 의문문 어순', note: 'Did + 주어 + 동사원형(do)' },
+            { num: 21, domain: '문법', subGroup: '시제·진행형', answer: 2, answerText: '② I will visit my grandma tomorrow.', tag: '미래 시제 will', note: '조동사 will 뒤에는 동사원형 visit 사용' },
+            { num: 22, domain: '문법', subGroup: 'be동사·일반동사', answer: 4, answerText: '④ There are', tag: 'There is/are 구문', note: '뒤에 복수 명사 two cats가 오므로 There are' },
+            { num: 23, domain: '문법', subGroup: '조동사·비교급·의문사', answer: 5, answerText: '⑤ heavier', tag: '비교급 형태', note: '자음+y로 끝나는 heavy의 비교급은 y를 i로 고치고 -er (heavier)' },
+            { num: 24, domain: '문법', subGroup: '조동사·비교급·의문사', answer: 1, answerText: '① Yes, you may.', tag: '조동사 May 응답', note: 'May I ~? 허락 질문에는 Yes, you may.로 응답' },
+            { num: 25, domain: '문법', subGroup: '조동사·비교급·의문사', answer: 2, answerText: '② Three times a week.', tag: '의문사 How often', note: '빈도(얼마나 자주)를 묻는 질문이므로 일주일에 세 번' },
+            { num: 26, domain: '문법', subGroup: '조동사·비교급·의문사', answer: 1, answerText: '① When', tag: '의문사 When', note: '생일 날짜(시간)를 묻고 있으므로 When' },
+            { num: 27, domain: '문법', subGroup: 'be동사·일반동사', answer: 5, answerText: '⑤ Her', tag: '인칭대명사 소유격', note: '명사 name 앞에는 소유격 Her가 와야 함' },
+            { num: 28, domain: '문법', subGroup: '시제·진행형', answer: 2, answerText: '② am watching - watch', tag: '현재진행 vs 단순현재', note: 'now는 현재진행형(am watching), every evening은 단순현재(watch)' },
+            { num: 29, domain: '문법', subGroup: '시제·진행형', answer: 3, answerText: '③ are swimming', tag: '현재진행형 수일치', note: 'Look!(지금 동작) + 복수 주어 The children -> are swimming' },
+            { num: 30, domain: '문법', subGroup: '조동사·비교급·의문사', answer: 3, answerText: '③ He is the most fast runner in school.', tag: '최상급 형태', note: '1음절 형용사 fast의 최상급은 the fastest (most fast 불가)' },
+            // III. 독해 (31~40)
+            { num: 31, domain: '독해', subGroup: '실용문·세부정보', answer: 2, answerText: '② $4', tag: '메뉴판 계산', note: 'Hot dog($3) + Milk($1) = $4' },
+            { num: 32, domain: '독해', subGroup: '중심내용·제목', answer: 5, answerText: '⑤ 원숭이', tag: '세부 정보 파악', note: 'She liked the monkeys the most because they were funny.' },
+            { num: 33, domain: '독해', subGroup: '중심내용·제목', answer: 1, answerText: '① A Fun Day at the Zoo', tag: '글의 제목', note: '동물원에서 사자·원숭이·코끼리를 보며 즐겁게 보낸 하루' },
+            { num: 34, domain: '독해', subGroup: '중심내용·제목', answer: 4, answerText: '④ 바다거북이 알을 낳는 과정', tag: '글의 주제', note: '어미 바다거북이 밤에 해변에 올라와 모래에 알을 낳고 덮는 과정' },
+            { num: 35, domain: '독해', subGroup: '실용문·세부정보', answer: 5, answerText: '⑤ 어미 거북은 알이 깰 때까지 곁을 지킨다.', tag: '내용 일치 파악', note: '알을 모래로 덮은 뒤 바로 바다로 돌아간다(goes back to the sea)' },
+            { num: 36, domain: '독해', subGroup: '문맥 추론·지칭', answer: 1, answerText: '① bring', tag: '빈칸 추론', note: '비닐봉지 대신 장바구니를 직접 가져간다(bring my own bag)' },
+            { num: 37, domain: '독해', subGroup: '실용문·세부정보', answer: 3, answerText: '③ 요리하기', tag: '안내문 세부 확인', note: 'Activities: swimming, hiking, painting, making robots (요리 없음)' },
+            { num: 38, domain: '독해', subGroup: '실용문·세부정보', answer: 3, answerText: '③ 점심은 각자 준비해야 한다.', tag: '안내문 불일치', note: 'lunch included(점심 포함)이므로 각자 준비한다는 내용은 불일치' },
+            { num: 39, domain: '독해', subGroup: '중심내용·제목', answer: 4, answerText: '④ 할머니께 자신의 소식을 전하려고', tag: '편지의 목적', note: '지난 토요일 해변에서 보낸 일상을 할머니께 전하는 편지' },
+            { num: 40, domain: '독해', subGroup: '문맥 추론·지칭', answer: 2, answerText: '② 아빠가 찍은 사진들', tag: '지칭 추론', note: 'Dad took many pictures of it. I will send them(many pictures) to you.' }
+          ]
+        },
+
+        B: {
+          code: 'B',
+          label: 'B형(가)',
+          courseName: '예비중~중1 과정',
+          targetDesc: 'to부정사, 동명사, 접속사, 문장 형식, 비교급·최상급',
+          defaultGrade: '중1',
+          nextForm: 'C형(가)',
+          prevForm: 'A형(가)',
+          levels: {
+            mastery: '중1 과정 완성',
+            upper: '중1 과정 후반',
+            mid: '중1 과정 중반',
+            intro: '중1 과정 입문',
+            foundation: '초등 과정 다지기'
+          },
+          stages: { mastery: 4, upper: 4, mid: 3, intro: 3, foundation: 2 },
+          questions: [
+            // I. 어휘 (1~15)
+            { num: 1, domain: '어휘', subGroup: '핵심 동사·형용사', answer: 1, answerText: '① 빌리다', tag: '어휘 뜻', note: 'borrow = 빌리다' },
+            { num: 2, domain: '어휘', subGroup: '유의어·반의어·다의어', answer: 4, answerText: '④ empty', tag: '반의어 유추', note: 'hot:cold = full:empty' },
+            { num: 3, domain: '어휘', subGroup: '핵심 동사·형용사', answer: 2, answerText: '② prepare', tag: '영단어 철자·뜻', note: '준비하다 = prepare (prefer 선호하다, protect 보호하다)' },
+            { num: 4, domain: '어휘', subGroup: '영영풀이·문맥', answer: 5, answerText: '⑤ astronaut', tag: '영영 풀이', note: '우주를 여행하는 사람 = astronaut(우주비행사)' },
+            { num: 5, domain: '어휘', subGroup: '유의어·반의어·다의어', answer: 1, answerText: '① expensive', tag: '반의어 찾기', note: 'cheap(값싼)의 반대말은 expensive(비싼)' },
+            { num: 6, domain: '어휘', subGroup: '영영풀이·문맥', answer: 3, answerText: '③ reduce', tag: '영영 풀이', note: '더 작거나 적게 만들다 = reduce(줄이다)' },
+            { num: 7, domain: '어휘', subGroup: '유의어·반의어·다의어', answer: 2, answerText: '② complete', tag: '유의어 찾기', note: 'finish(끝내다)와 뜻이 비슷한 단어는 complete' },
+            { num: 8, domain: '어휘', subGroup: '유의어·반의어·다의어', answer: 1, answerText: '① begin - start', tag: '단어 관계', note: '2~5번은 반의어, begin-start만 유의어 관계' },
+            { num: 9, domain: '어휘', subGroup: '핵심 동사·형용사', answer: 4, answerText: '④ proud', tag: '감정 형용사', note: '대회에서 1등을 했으므로 proud(자랑스러운)' },
+            { num: 10, domain: '어휘', subGroup: '영영풀이·문맥', answer: 5, answerText: '⑤ off', tag: '이어동사 숙어', note: '방에서 나갈 때 불을 끄다 = turn off' },
+            { num: 11, domain: '어휘', subGroup: '영영풀이·문맥', answer: 3, answerText: '③ do', tag: '연어(Collocation)', note: 'do a favor(부탁을 들어주다) / do homework(숙제하다)' },
+            { num: 12, domain: '어휘', subGroup: '영영풀이·문맥', answer: 5, answerText: '⑤ farmer', tag: '영영 풀이', note: '농장에서 식량을 기르는 사람 = farmer(농부)' },
+            { num: 13, domain: '어휘', subGroup: '핵심 동사·형용사', answer: 2, answerText: '② forecast', tag: '명사 어휘', note: '일기 예보 = weather forecast' },
+            { num: 14, domain: '어휘', subGroup: '유의어·반의어·다의어', answer: 3, answerText: '③ The box is very light.', tag: '다의어 light', note: '1·2·4·5번은 빛/전등, 3번은 가벼운(형용사)' },
+            { num: 15, domain: '어휘', subGroup: '영영풀이·문맥', answer: 4, answerText: '④ ~을 기대하고 있다', tag: '핵심 숙어', note: 'look forward to + 명사/-ing = ~을 기대하다' },
+            // II. 문법 (16~30)
+            { num: 16, domain: '문법', subGroup: '시제·조동사', answer: 3, answerText: '③ are swimming', tag: '현재진행형', note: 'Look! + 복수 주어 The children -> are swimming' },
+            { num: 17, domain: '문법', subGroup: '비교급·최상급', answer: 3, answerText: '③ He is the most fast runner in school.', tag: '최상급 오류', note: 'fast의 최상급은 the fastest' },
+            { num: 18, domain: '문법', subGroup: '시제·조동사', answer: 5, answerText: '⑤ didn\'t finish', tag: '과거 시제 부정', note: 'yesterday(과거) + didn\'t + 동사원형(finish)' },
+            { num: 19, domain: '문법', subGroup: '시제·조동사', answer: 5, answerText: '⑤ last Sunday', tag: '시제 부사구 일치', note: '미래 시제 will visit과 과거 부사구 last Sunday는 함께 쓸 수 없음' },
+            { num: 20, domain: '문법', subGroup: '시제·조동사', answer: 1, answerText: '① am going to watch', tag: 'be going to 미래', note: 'be going to + 동사원형(watch)' },
+            { num: 21, domain: '문법', subGroup: '시제·조동사', answer: 2, answerText: '② have to', tag: '조동사 동의 표현', note: '의무의 must = have to' },
+            { num: 22, domain: '문법', subGroup: '시제·조동사', answer: 5, answerText: '⑤ She can speak three languages.', tag: '조동사 can의 의미', note: '1~4번은 허가(may로 전환 가능), 5번은 능력(~할 수 있다)' },
+            { num: 23, domain: '문법', subGroup: '준동사 (to부정사·동명사)', answer: 4, answerText: '④ to be - drawing', tag: '목적어 형태 구분', note: 'want는 to부정사(to be), enjoy는 동명사(drawing)를 목적어로 취함' },
+            { num: 24, domain: '문법', subGroup: '문장 형식·접속사', answer: 2, answerText: '② happy', tag: '감각동사 + 형용사', note: '2형식 감각동사 look 뒤에는 보어로 형용사(happy) 사용' },
+            { num: 25, domain: '문법', subGroup: '시제·조동사', answer: 4, answerText: '④ You should go to bed early.', tag: '조동사 should 어순', note: 'should + 동사원형(go)' },
+            { num: 26, domain: '문법', subGroup: '문장 형식·접속사', answer: 3, answerText: '③ He gave me a book.', tag: '4형식 수여동사', note: 'give + 간접목적어(me) + 직접목적어(a book)' },
+            { num: 27, domain: '문법', subGroup: '준동사 (to부정사·동명사)', answer: 2, answerText: '② up', tag: 'to부정사 부사적 용법 어순', note: 'I(1) got(2) up(3) early(4) to(5) finish(6) my homework.' },
+            { num: 28, domain: '문법', subGroup: '문장 형식·접속사', answer: 5, answerText: '⑤ If you are hungry, you can eats this sandwich.', tag: '조동사 뒤 동사원형', note: '조동사 can 뒤에는 동사원형 eat를 써야 함 (eats 오류)' },
+            { num: 29, domain: '문법', subGroup: '문장 형식·접속사', answer: 1, answerText: '① I will call you when I get home.', tag: '시간 부사절 현재시제', note: '시간 접속사 when절에서는 미래 대신 현재시제(get) 사용' },
+            { num: 30, domain: '문법', subGroup: '비교급·최상급', answer: 1, answerText: '① Jane is not as tall as the other girls in her class.', tag: '최상급 의미 비교', note: '2~5번은 Jane이 가장 크다는 뜻이고 1번만 다른 여학생들만큼 크지 않다는 뜻' },
+            // III. 독해 (31~40)
+            { num: 31, domain: '독해', subGroup: '안내문·세부내용', answer: 3, answerText: '③ 새 책만 살 수 있다.', tag: '안내문 불일치', note: 'Buy and sell used books(중고책을 사고판다)' },
+            { num: 32, domain: '독해', subGroup: '주제·제목 파악', answer: 4, answerText: '④ 반려동물을 돌보는 일의 책임', tag: '글의 주제', note: 'having a pet means taking good care of it' },
+            { num: 33, domain: '독해', subGroup: '안내문·세부내용', answer: 2, answerText: '② 코코', tag: '지칭 추론', note: '아픈 반려견 Coco를 동물병원에 데려간 상황' },
+            { num: 34, domain: '독해', subGroup: '주제·제목 파악', answer: 1, answerText: '① 박쥐가 어둠 속에서 먹이를 찾는 방법', tag: '글의 주제', note: '소리를 내고 메아리(echoes)를 들어 어둠 속에서 먹이 위치를 파악함' },
+            { num: 35, domain: '독해', subGroup: '안내문·세부내용', answer: 5, answerText: '⑤ 박쥐는 소리의 메아리를 이용한다.', tag: '내용 일치 파악', note: 'They make sounds and listen to the echoes.' },
+            { num: 36, domain: '독해', subGroup: '빈칸·연결어 추론', answer: 3, answerText: '③ remember', tag: '문맥 빈칸 추론', note: '수면이 부족하면 낮에 배운 내용을 기억하기(remember) 어렵다' },
+            { num: 37, domain: '독해', subGroup: '주제·제목 파악', answer: 5, answerText: '⑤ 음식이 버려지지 않도록 필요한 만큼만 사자.', tag: '필자의 주장', note: 'Buy only what you need. Keep leftovers...' },
+            { num: 38, domain: '독해', subGroup: '주제·제목 파악', answer: 4, answerText: '④ The History of Money', tag: '글의 제목', note: '조개·돌 -> 금은화 -> 지폐 -> 카드·스마트폰으로 이어지는 화폐의 역사' },
+            { num: 39, domain: '독해', subGroup: '안내문·세부내용', answer: 1, answerText: '① 종이돈은 약 100년 전에 처음 나왔다.', tag: '세부 내용 불일치', note: 'about 1,000 years ago(약 1,000년 전)이므로 100년 전은 불일치' },
+            { num: 40, domain: '독해', subGroup: '빈칸·연결어 추론', answer: 2, answerText: '② However', tag: '역접 연결어', note: '게임이 나쁘기만 하다는 통념 뒤 도움이 될 수 있다는 반전이므로 However' }
+          ]
+        },
+
+        C: {
+          code: 'C',
+          label: 'C형(가)',
+          courseName: '중2 과정',
+          targetDesc: '현재완료, 수동태, 관계대명사, 분사, 접속사·비교',
+          defaultGrade: '중2',
+          nextForm: 'D형(가)',
+          prevForm: 'B형(가)',
+          levels: {
+            mastery: '중2 과정 완성',
+            upper: '중2 과정 후반',
+            mid: '중2 과정 중반',
+            intro: '중2 과정 입문',
+            foundation: '중1 과정 다지기'
+          },
+          stages: { mastery: 5, upper: 5, mid: 4, intro: 4, foundation: 3 },
+          questions: [
+            // I. 어휘 (1~15)
+            { num: 1, domain: '어휘', subGroup: '다의어·숙어·파생어', answer: 3, answerText: '③ The box is very light.', tag: '다의어 구별', note: '1·2·4·5번은 명사(빛/전등), 3번은 형용사(가벼운)' },
+            { num: 2, domain: '어휘', subGroup: '다의어·숙어·파생어', answer: 4, answerText: '④ ~을 기대하고 있다', tag: '동사구 숙어', note: 'look forward to = ~을 학수고대하다' },
+            { num: 3, domain: '어휘', subGroup: '영영풀이·문맥', answer: 4, answerText: '④ disappear - to come into sight', tag: '영영 풀이 오류', note: 'disappear는 사라지다(go out of sight)이며 come into sight는 appear' },
+            { num: 4, domain: '어휘', subGroup: '영영풀이·문맥', answer: 2, answerText: '② appointment', tag: '영영 풀이', note: '병원 등 정해진 시간에 만나기로 한 약속 = appointment' },
+            { num: 5, domain: '어휘', subGroup: '유의어·반의어', answer: 1, answerText: '① huge - enormous', tag: '어휘 관계', note: '2~5번은 반의어 관계, huge-enormous만 유의어 관계' },
+            { num: 6, domain: '어휘', subGroup: '유의어·반의어', answer: 1, answerText: '① wonderful', tag: '유의어 찾기', note: 'amazing(놀라운, 멋진)과 가장 가까운 뜻은 wonderful' },
+            { num: 7, domain: '어휘', subGroup: '영영풀이·문맥', answer: 5, answerText: '⑤ damage', tag: '영영 풀이', note: '무언가를 해치거나 망가뜨리다 = damage(손상시키다)' },
+            { num: 8, domain: '어휘', subGroup: '영영풀이·문맥', answer: 2, answerText: '② punctual', tag: '문맥 어휘 추론', note: '빈칸에 차례로 scared, advice, disappear, cultures가 들어가며 punctual은 불필요' },
+            { num: 9, domain: '어휘', subGroup: '다의어·숙어·파생어', answer: 4, answerText: '④ nature - natureful', tag: '파생어 형태', note: 'nature의 형용사형은 natural (natureful이라는 단어는 없음)' },
+            { num: 10, domain: '어휘', subGroup: '다의어·숙어·파생어', answer: 1, answerText: '① close', tag: '다의어 공통어', note: 'close the door(문을 닫다) / close to my house(집에 가까운)' },
+            { num: 11, domain: '어휘', subGroup: '다의어·숙어·파생어', answer: 4, answerText: '④ in person', tag: '전치사구 숙어', note: 'TV가 아니라 직접 만나고 싶다는 문맥 -> in person(직접)' },
+            { num: 12, domain: '어휘', subGroup: '영영풀이·문맥', answer: 3, answerText: '③ stadium', tag: '영영 풀이', note: '스포츠 경기를 관람하는 큰 장소 = stadium(경기장)' },
+            { num: 13, domain: '어휘', subGroup: '영영풀이·문맥', answer: 1, answerText: '① focus', tag: '동사+전치사 연어', note: '숙제에 집중하다 = focus on' },
+            { num: 14, domain: '어휘', subGroup: '영영풀이·문맥', answer: 2, answerText: '② assume', tag: '영영 풀이', note: '확신 없이 사실이라고 생각하다 = assume(추정하다)' },
+            { num: 15, domain: '어휘', subGroup: '유의어·반의어', answer: 3, answerText: '③ distinguish', tag: '문맥 동사', note: '쌍둥이를 구별하다 = distinguish between' },
+            // II. 문법 (16~30)
+            { num: 16, domain: '문법', subGroup: '접속사·비교 구문', answer: 1, answerText: '① I will call you when I get home.', tag: '시간 부사절 시제', note: 'when 부사절에서는 미래 대신 현재시제(get) 사용' },
+            { num: 17, domain: '문법', subGroup: '접속사·비교 구문', answer: 1, answerText: '① Jane is not as tall as the other girls in her class.', tag: '원급·비교급·최상급 전환', note: '2~5번은 모두 Jane이 반에서 가장 키가 크다는 최상급 표현' },
+            { num: 18, domain: '문법', subGroup: '준동사 (부정사·동명사·분사)', answer: 4, answerText: '④ want', tag: '동명사 목적어 동사', note: 'enjoy·finish·keep·practice는 동명사를, want는 to부정사를 목적어로 취함' },
+            { num: 19, domain: '문법', subGroup: '시제·수동태·문장 형식', answer: 5, answerText: '⑤ I have visited Jeju last year.', tag: '현재완료와 명백한 과거', note: 'last year는 명백한 과거 시점이므로 현재완료(have visited)와 함께 쓸 수 없음' },
+            { num: 20, domain: '문법', subGroup: '시제·수동태·문장 형식', answer: 2, answerText: '② This bridge was built 100 years ago.', tag: '과거 수동태', note: '100년 전에 지어졌으므로 과거 수동태 was built' },
+            { num: 21, domain: '문법', subGroup: '관계사·간접의문문', answer: 1, answerText: '① who - dancing', tag: '주격 관계대명사·현재분사', note: '선행사 사람(a friend) -> who / 무대 위에서 춤추고 있는 소녀 -> dancing' },
+            { num: 22, domain: '문법', subGroup: '준동사 (부정사·동명사·분사)', answer: 4, answerText: '④ boring - bored', tag: '감정분사 능동·수동', note: '영화가 지루함을 주므로 boring, 나는 지루함을 느꼈으므로 bored' },
+            { num: 23, domain: '문법', subGroup: '시제·수동태·문장 형식', answer: 5, answerText: '⑤ clean - to help', tag: '사역동사 vs want 목적격보어', note: '사역동사 make + 목적어 + 동사원형(clean), want + 목적어 + to부정사(to help)' },
+            { num: 24, domain: '문법', subGroup: '준동사 (부정사·동명사·분사)', answer: 4, answerText: '④ My dream is to be a pilot.', tag: 'to부정사 용법 구별', note: '1·2·3·5번은 부사적 용법(목적), 4번은 명사적 용법(보어)' },
+            { num: 25, domain: '문법', subGroup: '접속사·비교 구문', answer: 2, answerText: '② can\'t', tag: 'too ~ to / so ~ that can\'t', note: '너무 어려서 운전할 수 없다 = so young that he can\'t drive' },
+            { num: 26, domain: '문법', subGroup: '준동사 (부정사·동명사·분사)', answer: 3, answerText: '③ 2개', tag: '전치사+동명사 정오', note: '1·3번은 옳음. 2번 enjoy reading, 4번 for helping me로 고쳐야 함' },
+            { num: 27, domain: '문법', subGroup: '관계사·간접의문문', answer: 2, answerText: '② This is the book that I bought yesterday.', tag: '접속사 that vs 관계대명사 that', note: '1·3·4·5번은 명사절 접속사 that, 2번은 목적격 관계대명사 that' },
+            { num: 28, domain: '문법', subGroup: '관계사·간접의문문', answer: 5, answerText: '⑤ which - who', tag: '관계대명사 선행사 구분', note: '사물 선행사(the book) -> which, 사람 선행사(The girl) -> who' },
+            { num: 29, domain: '문법', subGroup: '관계사·간접의문문', answer: 5, answerText: '⑤ where she lives', tag: '간접의문문 어순', note: '의문사(where) + 주어(she) + 동사(lives)' },
+            { num: 30, domain: '문법', subGroup: '접속사·비교 구문', answer: 2, answerText: '② If it will rain tomorrow, I will stay home.', tag: '조건 부사절 시제', note: '조건의 If절에서는 미래 대신 현재시제(rains) 사용' },
+            // III. 독해 (31~40)
+            { num: 31, domain: '독해', subGroup: '대의·세부내용 파악', answer: 4, answerText: '④ Why Honey Never Goes Bad', tag: '글의 제목', note: '꿀이 수천 년 동안 상하지 않는 과학적 이유 설명' },
+            { num: 32, domain: '독해', subGroup: '대의·세부내용 파악', answer: 1, answerText: '① 이집트 무덤에서 발견된 꿀은 먹을 수 없는 상태였다.', tag: '내용 일치 파악', note: 'it was still safe to eat(여전히 먹기에 안전했다)이므로 불일치' },
+            { num: 33, domain: '독해', subGroup: '연결어·빈칸 추론', answer: 2, answerText: '② However', tag: '역접 연결어', note: '금붕어 기억력이 3초라는 통념 뒤 사실이 아니라는 반전 -> However' },
+            { num: 34, domain: '독해', subGroup: '대의·세부내용 파악', answer: 3, answerText: '③ 꿀이 상하지 않는 이유', tag: '글의 주제', note: '적은 수분 함량과 세균 번식을 막는 특수 물질 덕분에 꿀이 상하지 않음' },
+            { num: 35, domain: '독해', subGroup: '글의 순서·세부질문', answer: 5, answerText: '⑤ (B) - (C) - (A)', tag: '글의 순서 배열', note: '카카오 열매 수확(B: First) -> 햇볕 건조(C: Next) -> 로스팅 및 분쇄(A: After that)' },
+            { num: 36, domain: '독해', subGroup: '글의 순서·세부질문', answer: 3, answerText: '③ What song did Jisu sing?', tag: '답할 수 없는 질문', note: '지수가 부른 구체적인 노래 제목은 지문에 언급되지 않음' },
+            { num: 37, domain: '독해', subGroup: '연결어·빈칸 추론', answer: 5, answerText: '⑤ became much heavier', tag: '빈칸 추론', note: '소금 대신 솜(cotton)을 채웠으므로 물에 젖어 훨씬 무거워짐' },
+            { num: 38, domain: '독해', subGroup: '대의·세부내용 파악', answer: 2, answerText: '② Why Do We Catch Yawns?', tag: '글의 제목', note: '하품이 전염되는 현상과 공감 능력(empathy)의 관계' },
+            { num: 39, domain: '독해', subGroup: '대의·세부내용 파악', answer: 4, answerText: '④ 낯선 사람이 하품할 때 가장 자주 따라 하품했다.', tag: '내용 불일치', note: '낯선 사람보다 가족이나 친한 친구가 하품할 때 더 자주 따라 함' },
+            { num: 40, domain: '독해', subGroup: '연결어·빈칸 추론', answer: 1, answerText: '① working on your weaknesses', tag: '요지 빈칸 추론', note: '최고의 연주자들은 자신이 약한 부분(weaknesses)을 집중 보완함' }
+          ]
+        },
+
+        D: {
+          code: 'D',
+          label: 'D형(가)',
+          courseName: '중3 과정',
+          targetDesc: '가정법, 분사구문, 관계사 심화, 특수구문',
+          defaultGrade: '중3',
+          nextForm: '고등 과정 진입 검토',
+          prevForm: 'C형(가)',
+          levels: {
+            mastery: '중3 과정 완성',
+            upper: '중3 과정 후반',
+            mid: '중3 과정 중반',
+            intro: '중3 과정 입문',
+            foundation: '중2 과정 다지기'
+          },
+          stages: { mastery: 6, upper: 5, mid: 5, intro: 4, foundation: 4 },
+          questions: [
+            // I. 어휘 (1~15)
+            { num: 1, domain: '어휘', subGroup: '영영풀이·다의어', answer: 2, answerText: '② assume', tag: '영영 풀이', note: '확신 없이 사실이라고 생각하다 = assume(추정하다)' },
+            { num: 2, domain: '어휘', subGroup: '동사·형용사 문맥', answer: 4, answerText: '④ distinguish', tag: '문맥 동사', note: '쌍둥이를 구별하다 = distinguish between' },
+            { num: 3, domain: '어휘', subGroup: '영영풀이·다의어', answer: 5, answerText: '⑤ disaster', tag: '영영 풀이', note: '홍수나 지진처럼 큰 피해를 주는 갑작스러운 사건 = disaster(재난)' },
+            { num: 4, domain: '어휘', subGroup: '영영풀이·다의어', answer: 4, answerText: '④ improve', tag: '영영 풀이', note: '무언가를 더 낫게 만들다 = improve(향상시키다)' },
+            { num: 5, domain: '어휘', subGroup: '동사·형용사 문맥', answer: 1, answerText: '① jealous (자랑스러운 -> 질투하는)', tag: '어휘 뜻 오류', note: 'jealous는 질투하는/시기하는 뜻 (자랑스러운은 proud)' },
+            { num: 6, domain: '어휘', subGroup: '동사·형용사 문맥', answer: 3, answerText: '③ effect', tag: '혼동 어휘 구별', note: 'have a positive effect on(~에 긍정적인 영향을 미치다)' },
+            { num: 7, domain: '어휘', subGroup: '부사·구동사·연어', answer: 2, answerText: '② regularly', tag: '문맥 부사', note: '규칙적으로(regularly) 운동하는 것이 건강에 좋다' },
+            { num: 8, domain: '어휘', subGroup: '동사·형용사 문맥', answer: 2, answerText: '② adapted', tag: '혼동 동사 구별', note: '새 학교에 적응하다 = adapt to (adopt 입양·채택하다)' },
+            { num: 9, domain: '어휘', subGroup: '동사·형용사 문맥', answer: 4, answerText: '④ prevent (-> cause)', tag: '문맥 반의어 오류', note: '과도한 운동은 부상을 예방(prevent)하는 것이 아니라 유발(cause)함' },
+            { num: 10, domain: '어휘', subGroup: '부사·구동사·연어', answer: 5, answerText: '⑤ 취소되다', tag: '구동사 숙어', note: 'call off = cancel(취소하다)' },
+            { num: 11, domain: '어휘', subGroup: '부사·구동사·연어', answer: 1, answerText: '① up', tag: '구동사 숙어', note: 'put up with = ~을 참다, 견디다' },
+            { num: 12, domain: '어휘', subGroup: '부사·구동사·연어', answer: 2, answerText: '② variety', tag: '연어(Collocation)', note: 'a wide variety of = 매우 다양한' },
+            { num: 13, domain: '어휘', subGroup: '동사·형용사 문맥', answer: 4, answerText: '④ restrict', tag: '문맥 동사', note: '새 법안이 비닐봉지 사용을 제한(restrict)할 것이다' },
+            { num: 14, domain: '어휘', subGroup: '영영풀이·다의어', answer: 3, answerText: '③ reliable', tag: '영영 풀이', note: '신뢰하거나 의지할 수 있는 = reliable(믿을 수 있는)' },
+            { num: 15, domain: '어휘', subGroup: '동사·형용사 문맥', answer: 5, answerText: '⑤ inconsistent', tag: '논리 형용사', note: '한 연구는 효과를 보인 반면 다른 연구는 없었으므로 inconsistent(일치하지 않는)' },
+            // II. 문법 (16~30)
+            { num: 16, domain: '문법', subGroup: '관계사·간접의문문', answer: 5, answerText: '⑤ where she lives', tag: '간접의문문 어순', note: '의문사(where) + 주어(she) + 동사(lives)' },
+            { num: 17, domain: '문법', subGroup: '가정법·특수구문', answer: 2, answerText: '② If it will rain tomorrow, I will stay home.', tag: '조건 부사절 시제', note: '조건절에서는 미래 대신 현재시제(rains)를 사용' },
+            { num: 18, domain: '문법', subGroup: '관계사·간접의문문', answer: 4, answerText: '④ What', tag: '접속사 that vs 관계사 what', note: '1·2·3·5번은 접속사 that, 4번은 선행사를 포함하는 관계대명사 What' },
+            { num: 19, domain: '문법', subGroup: '관계사·간접의문문', answer: 1, answerText: '① This is the way how he solved the problem.', tag: '관계부사 the way / how', note: 'the way와 how는 함께 쓸 수 없으므로 둘 중 하나만 사용' },
+            { num: 20, domain: '문법', subGroup: '가정법·특수구문', answer: 3, answerText: '③ were', tag: '가정법 과거', note: '현재 사실의 반대 가정(가정법 과거)이므로 be동사는 인칭에 관계없이 were' },
+            { num: 21, domain: '문법', subGroup: '가정법·특수구문', answer: 2, answerText: '② had not been', tag: '가정법 과거완료', note: 'Without ~ + couldn\'t have p.p. -> If it had not been for ~' },
+            { num: 22, domain: '문법', subGroup: '준동사·분사구문', answer: 5, answerText: '⑤ Written', tag: '수동 분사구문', note: '주절 주어(the book)가 영어로 쓰인 것이므로 수동 분사구문 Written' },
+            { num: 23, domain: '문법', subGroup: '준동사·분사구문', answer: 1, answerText: '① She was sad to hear the news.', tag: 'to부정사 감정의 원인', note: '보기(happy to see)와 1번(sad to hear) 모두 감정의 원인을 나타내는 부사적 용법' },
+            { num: 24, domain: '문법', subGroup: '가정법·특수구문', answer: 4, answerText: '④ Students must wear uniforms at this school.', tag: '조동사 must 의미 구별', note: '1·2·3·5번은 강한 추측(~임에 틀림없다), 4번은 의무(~해야 한다)' },
+            { num: 25, domain: '문법', subGroup: '준동사·분사구문', answer: 2, answerText: '② He was seen to enter the building.', tag: '지각동사 수동태', note: '지각동사(see)의 수동태에서는 목적격보어 원형부정사가 to부정사(to enter)로 전환' },
+            { num: 26, domain: '문법', subGroup: '가정법·특수구문', answer: 1, answerText: '① could', tag: 'I wish 가정법 과거', note: '현재 이루기 힘든 소망을 나타내는 I wish 가정법 과거(could)' },
+            { num: 27, domain: '문법', subGroup: '가정법·특수구문', answer: 4, answerText: '④ 3개', tag: '비교 구문 정오', note: '1·2·3번은 옳고, 4번은 원급 비교에 비교급(as smarter as)을 써서 틀림' },
+            { num: 28, domain: '문법', subGroup: '준동사·분사구문', answer: 3, answerText: '③ to read -> reading', tag: 'spend+시간+-ing', note: 'spend + 시간/돈 + 동명사(-ing) 관용 표현' },
+            { num: 29, domain: '문법', subGroup: '준동사·분사구문', answer: 5, answerText: '⑤ Although - playing - to come', tag: '접속사·동명사·목적격보어', note: 'Although+절 / keep+playing / tell+목적어+to come' },
+            { num: 30, domain: '문법', subGroup: '가정법·특수구문', answer: 3, answerText: '③ were -> was', tag: '불가산명사 수일치', note: 'The news는 단수 취급하므로 단수 동사 was 사용' },
+            // III. 독해 (31~40)
+            { num: 31, domain: '독해', subGroup: '대의·세부내용 파악', answer: 2, answerText: '② The Healing Power of Walking in a Forest', tag: '글의 제목', note: '숲속 산책(산림욕)이 스트레스 호르몬을 낮추는 치유 효과' },
+            { num: 32, domain: '독해', subGroup: '대의·세부내용 파악', answer: 4, answerText: '④ 효과는 걷는 동안에만 나타났다', tag: '내용 일치 파악', note: 'the effect lasted for several days(며칠 동안 지속됨)이므로 불일치' },
+            { num: 33, domain: '독해', subGroup: '빈칸·요약 추론', answer: 1, answerText: '① something expected', tag: '문맥 빈칸 추론', note: '스스로 간지럽힐 때는 뇌가 이미 예측하므로 예상된 자극으로 처리함' },
+            { num: 34, domain: '독해', subGroup: '대의·세부내용 파악', answer: 3, answerText: '③ 한 번에 한 가지 일에 집중해야 한다', tag: '필자의 주장', note: 'do one thing at a time (멀티태스킹 대신 단일 작업 집중)' },
+            { num: 35, domain: '독해', subGroup: '글의 순서·문장 삽입', answer: 1, answerText: '① (B) - (C) - (A)', tag: '글의 순서 배열', note: '평일 수면 부족 -> 주말 낮잠 보충(B) -> 생체시계 혼란(C) -> 규칙적 기상 해결책(A)' },
+            { num: 36, domain: '독해', subGroup: '글의 순서·문장 삽입', answer: 2, answerText: '②', tag: '주어진 문장 삽입', note: '카페인 효과 설명 뒤, 몇 시간 후 효과가 사라진다는 역접(However) 전환 위치' },
+            { num: 37, domain: '독해', subGroup: '빈칸·요약 추론', answer: 5, answerText: '⑤ understood - process', tag: '요약문 완성', note: '손필기 학생은 정보를 능동적으로 처리(process)해야 하므로 강의를 더 잘 이해(understood)함' },
+            { num: 38, domain: '독해', subGroup: '빈칸·요약 추론', answer: 5, answerText: '⑤ choosing nothing at all', tag: '빈칸 추론', note: '선택지가 너무 많으면 결정 피로로 아무것도 구매하지 않게 됨' },
+            { num: 39, domain: '독해', subGroup: '대의·세부내용 파악', answer: 4, answerText: '④ 실패한 시도도 성공에 다가가는 과정이었다', tag: '함축 의미 추론', note: '작동하지 않는 수천 가지 방법을 찾아낸 것 = 오답을 소거해 정답에 가까워진 과정' },
+            { num: 40, domain: '독해', subGroup: '빈칸·요약 추론', answer: 3, answerText: '③ stop trying', tag: '요지 빈칸 추론', note: '진정한 실패는 실수할 때가 아니라 시도를 멈출 때(stop trying) 온다' }
+          ]
+        }
+      };
+
+      const ACADEMY_STAGES = [
+        { num: 1, label: '① 소리와 읽기' },
+        { num: 2, label: '② 기본 문장' },
+        { num: 3, label: '③ 초등 문법 심화' },
+        { num: 4, label: '④ 중학 영어 입문' },
+        { num: 5, label: '⑤ 중학 영어 심화' },
+        { num: 6, label: '⑥ 고등 영어 입문' }
+      ];
+
+      // ===================================================================
+      // 2. APPLICATION STATE & STORAGE HELPERS
+      // ===================================================================
+      const STORAGE_KEY = 'ny_english_diagnostic_records_v3';
+      const API_SESSION_KEY = 'ny_english_gemini_api_key';
+
+      let currentForm = 'D';
+      let studentAnswers = new Array(40).fill(0);
+      let uncertainQuestions = new Set();
+      let activeQuestionNum = 1;
+      let currentTab = 'teacher';
+      let showWrongOnly = false;
+      let currentRecordId = null;
+      let uploadedImageUrl = null;
+      let currentZoom = 1;
+      let memoryRecords = [];
+      let toastTimer = null;
+
+      function getActiveForm() {
+        return FORM_CONFIGS[currentForm] || FORM_CONFIGS.D;
+      }
+
+      function getEffectiveApiKey() {
+        try {
+          const saved = sessionStorage.getItem(API_SESSION_KEY);
+          if (saved && saved.trim()) return saved.trim();
+        } catch (e) {}
+        return '';
+      }
+
+      function showToast(msg, variant) {
+        const bar = document.getElementById('toastBar');
+        const txt = document.getElementById('toastMessage');
+        if (!bar || !txt) return;
+        txt.textContent = msg;
+        bar.classList.remove('hidden', 'toast-green', 'toast-orange');
+        bar.classList.add(variant === 'orange' ? 'toast-orange' : 'toast-green');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          bar.classList.add('hidden');
+        }, 4200);
+      }
+
+      function hideToast() {
+        const bar = document.getElementById('toastBar');
+        if (bar) bar.classList.add('hidden');
+      }
+
+      function ensurePrintButtonsEnabled() {
+        ['btnPrintTeacher', 'btnPrintParent', 'btnPrintPopup'].forEach(id => {
+          const btn = document.getElementById(id);
+          if (btn) {
+            btn.disabled = false;
+            btn.removeAttribute('disabled');
+            btn.removeAttribute('aria-disabled');
+            btn.style.pointerEvents = 'auto';
+            btn.style.opacity = '1';
+          }
+        });
+      }
+
+      function selectTestForm(code, opts) {
+        const options = opts || {};
+        const targetCode = FORM_CONFIGS[code] ? code : 'D';
+        currentForm = targetCode;
+        const cfg = getActiveForm();
+
+        document.querySelectorAll('.form-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-form') === targetCode);
+        });
+
+        const badge = document.getElementById('headerFormBadge');
+        const hint = document.getElementById('formTargetHint');
+        const gradeSel = document.getElementById('studentGrade');
+
+        if (badge) badge.textContent = `${cfg.label} · ${cfg.courseName}`;
+        if (hint) hint.textContent = cfg.targetDesc;
+        if (gradeSel && !options.preserveAnswers) {
+          gradeSel.value = cfg.defaultGrade;
+        }
+
+        if (!options.preserveAnswers) {
+          studentAnswers = new Array(40).fill(0);
+          uncertainQuestions.clear();
+          activeQuestionNum = 1;
+          currentRecordId = null;
+        }
+
+        if (!options.keepPhoto) {
+          removeUploadedPhoto();
+        }
+
+        ensurePrintButtonsEnabled();
+        renderAnswerGrid();
+        updateAllDiagnostics();
+
+        if (!options.silent) {
+          showToast(`${cfg.label} (${cfg.courseName}) 시험지로 전환되었습니다.`, 'green');
+        }
+      }
+
+      function readRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [...memoryRecords];
+        }
+      }
+
+      function writeRecords(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          return true;
+        } catch (e) {
+          memoryRecords = [...list];
+          return false;
+        }
+      }
+
+      function updateRecordBadge() {
+        const badge = document.getElementById('recordCountBadge');
+        if (badge) badge.textContent = String(readRecords().length);
+      }
+
+      function getStudentMeta() {
+        return {
+          name: (document.getElementById('studentName')?.value || '').trim() || '미입력 학생',
+          school: (document.getElementById('studentSchool')?.value || '').trim() || '-',
+          grade: document.getElementById('studentGrade')?.value || getActiveForm().defaultGrade,
+          className: (document.getElementById('studentClass')?.value || '').trim() || '-',
+          testDate: document.getElementById('testDate')?.value || new Date().toISOString().slice(0, 10),
+          examType: document.getElementById('examType')?.value || '정기평가'
+        };
+      }
+
+      // ===================================================================
+      // 3. DIAGNOSTIC SCORING & PROTOCOL EVALUATION ENGINE
+      // ===================================================================
+      function evaluateStudent() {
+        const cfg = getActiveForm();
+        let vocabScore = 0;
+        let grammarScore = 0;
+        let readingScore = 0;
+        let answeredCount = 0;
+
+        const subMap = {};
+        const itemDetails = cfg.questions.map((q, idx) => {
+          const studentAns = studentAnswers[idx] || 0;
+          if (studentAns > 0) answeredCount++;
+          const isCorrect = studentAns === q.answer;
+          if (isCorrect) {
+            if (q.domain === '어휘') vocabScore++;
+            else if (q.domain === '문법') grammarScore++;
+            else readingScore++;
+          }
+          if (!subMap[q.subGroup]) {
+            subMap[q.subGroup] = { name: q.subGroup, domain: q.domain, correct: 0, total: 0 };
+          }
+          subMap[q.subGroup].total++;
+          if (isCorrect) subMap[q.subGroup].correct++;
+
+          return {
+            ...q,
+            studentAns,
+            isCorrect,
+            isUncertain: uncertainQuestions.has(q.num)
+          };
+        });
+
+        const totalScore = vocabScore + grammarScore + readingScore;
+        const vrScore = vocabScore + readingScore;
+        const introMin = cfg.code === 'A' ? 12 : 15;
+        const midMin = cfg.code === 'A' ? 20 : 22;
+
+        let levelTitle = cfg.levels.foundation;
+        let stageNum = cfg.stages.foundation;
+        if (totalScore >= 36) {
+          levelTitle = cfg.levels.mastery;
+          stageNum = cfg.stages.mastery;
+        } else if (totalScore >= 30) {
+          levelTitle = cfg.levels.upper;
+          stageNum = cfg.stages.upper;
+        } else if (totalScore >= midMin) {
+          levelTitle = cfg.levels.mid;
+          stageNum = cfg.stages.mid;
+        } else if (totalScore >= introMin) {
+          levelTitle = cfg.levels.intro;
+          stageNum = cfg.stages.intro;
+        }
+
+        const cutoffs = [introMin, midMin, 30, 36];
+        const nearCutoff = cutoffs.find(c => Math.abs(totalScore - c) <= 2);
+        const boundaryNotice = nearCutoff !== undefined
+          ? `경계 구간 안내: 기준선(${nearCutoff}개)과 ±2문항 차이입니다. 오차 범위(±3문항)를 고려해 교사 판단을 함께 반영하세요.`
+          : '';
+
+        let retestNotice = '';
+        if (totalScore >= 36 && cfg.code !== 'D') {
+          retestNotice = `추가 응시 권장: 36개 이상으로 상한선에 도달했습니다. 다음 단계(${cfg.nextForm}) 시험지 응시를 권장합니다.`;
+        } else if (totalScore >= 36 && cfg.code === 'D') {
+          retestNotice = '최고 단계 도달: D형 36개 이상입니다. 고등 과정 준비도를 확인하고 원장님과 상의하세요.';
+        } else if (totalScore <= (introMin - 1) && cfg.code !== 'A') {
+          retestNotice = `하위 시험지 재응시 권장: ${introMin - 1}개 이하는 추측 정답과 구분이 어렵습니다. 다른 날 ${cfg.prevForm} 시험지로 재응시하세요.`;
+        } else if (totalScore <= (introMin - 1) && cfg.code === 'A') {
+          retestNotice = '기초 문형 직접 확인: A형 11개 이하입니다. 아래 시험지가 없으므로 수업에서 기초 문형을 직접 확인하세요.';
+        } else if (totalScore >= 33 && totalScore <= 35 && cfg.code !== 'D') {
+          retestNotice = `교사 판단 구간(33~35개): 오차 범위 내 상위권입니다. 수업에서 이미 위 과정을 학습 중이라면 ${cfg.nextForm} 응시를 고려하세요.`;
+        }
+
+        const subGroups = Object.values(subMap).map(sg => {
+          let tier = '보완';
+          if (sg.total >= 5) {
+            tier = sg.correct >= 4 ? '우수' : sg.correct === 3 ? '보통' : '보완';
+          } else {
+            const ratio = sg.correct / Math.max(1, sg.total);
+            tier = ratio >= 0.75 ? '우수' : ratio >= 0.5 ? '보통' : '보완';
+          }
+          return { ...sg, tier };
+        });
+
+        return {
+          formCode: cfg.code,
+          formLabel: cfg.label,
+          courseName: cfg.courseName,
+          totalScore,
+          answeredCount,
+          vocabScore,
+          grammarScore,
+          readingScore,
+          vrScore,
+          levelTitle,
+          stageNum,
+          boundaryNotice,
+          retestNotice,
+          subGroups,
+          itemDetails
+        };
+      }
+
+      // ===================================================================
+      // 4. ANSWER GRID RENDERING & INPUT HANDLING
+      // ===================================================================
+      function renderAnswerGrid() {
+        const container = document.getElementById('answerGridContainer');
+        if (!container) return;
+        const cfg = getActiveForm();
+        const sections = [
+          { title: 'I. 어휘 영역 (1~15번)', start: 0, end: 15 },
+          { title: 'II. 문법 영역 (16~30번)', start: 15, end: 30 },
+          { title: 'III. 독해 영역 (31~40번)', start: 30, end: 40 }
+        ];
+
+        container.innerHTML = sections.map(sec => {
+          const rows = cfg.questions.slice(sec.start, sec.end).map((q, offset) => {
+            const idx = sec.start + offset;
+            const chosen = studentAnswers[idx] || 0;
+            const isFocused = activeQuestionNum === q.num;
+            const isUncertain = uncertainQuestions.has(q.num);
+            const choicesHtml = [1, 2, 3, 4, 5].map(c => `
+              <button type="button" data-action="pick-choice" data-q="${q.num}" data-choice="${c}"
+                class="choice-btn ${chosen === c ? 'selected' : ''}">${c}</button>
+            `).join('');
+
+            return `
+              <div id="qRow-${q.num}" data-action="focus-row" data-q="${q.num}"
+                class="q-row ${isFocused ? 'focused' : ''} ${isUncertain ? 'uncertain' : ''}">
+                <div style="display:flex;align-items:center;gap:6px;min-width:68px;">
+                  <span style="font-weight:800;font-size:13px;color:var(--text-main);">${q.num}번</span>
+                  ${isUncertain ? '<span class="badge-warn" style="font-size:10px;padding:1px 5px;">확인</span>' : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  ${choicesHtml}
+                  <button type="button" data-action="pick-choice" data-q="${q.num}" data-choice="0"
+                    class="choice-clear ${chosen === 0 ? 'selected' : ''}" title="비움(오답 처리)">비움</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div style="margin-bottom:14px;">
+              <div style="font-size:12px;font-weight:800;color:var(--indigo);background:var(--indigo-soft);padding:6px 10px;border-radius:8px;margin-bottom:6px;">
+                ${sec.title}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;">${rows}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function setQuestionChoice(qNum, choice, advance) {
+        if (qNum < 1 || qNum > 40) return;
+        studentAnswers[qNum - 1] = choice;
+        uncertainQuestions.delete(qNum);
+        if (advance && choice > 0 && qNum < 40) {
+          activeQuestionNum = qNum + 1;
+        } else {
+          activeQuestionNum = qNum;
+        }
+        renderAnswerGrid();
+        updateAllDiagnostics();
+      }
+
+      function switchTab(tabName) {
+        currentTab = tabName === 'parent' ? 'parent' : 'teacher';
+        const teacherView = document.getElementById('teacherViewSection');
+        const parentView = document.getElementById('parentViewSection');
+        const tabTeacher = document.getElementById('tabTeacherBtn');
+        const tabParent = document.getElementById('tabParentBtn');
+
+        if (teacherView) teacherView.classList.toggle('hidden', currentTab !== 'teacher');
+        if (parentView) parentView.classList.toggle('hidden', currentTab !== 'parent');
+        if (tabTeacher) tabTeacher.classList.toggle('active', currentTab === 'teacher');
+        if (tabParent) tabParent.classList.toggle('active', currentTab === 'parent');
+      }
+
+      // ===================================================================
+      // 5. DASHBOARD & A4 REPORT RENDERING
+      // ===================================================================
+      function updateAllDiagnostics() {
+        const student = getStudentMeta();
+        const res = evaluateStudent();
+
+        const answeredEl = document.getElementById('answeredCountText');
+        if (answeredEl) answeredEl.textContent = `${res.answeredCount} / 40`;
+
+        const totalEl = document.getElementById('summaryTotalScore');
+        const levelEl = document.getElementById('summaryLevelTitle');
+        const courseEl = document.getElementById('summaryCourseSub');
+        const vocabEl = document.getElementById('summaryVocabScore');
+        const grammarEl = document.getElementById('summaryGrammarScore');
+        const readingEl = document.getElementById('summaryReadingScore');
+
+        if (totalEl) totalEl.textContent = String(res.totalScore);
+        if (levelEl) levelEl.textContent = res.levelTitle;
+        if (courseEl) courseEl.textContent = `${res.formLabel} · ${res.courseName}`;
+        if (vocabEl) vocabEl.textContent = `${res.vocabScore} / 15`;
+        if (grammarEl) grammarEl.textContent = `${res.grammarScore} / 15`;
+        if (readingEl) readingEl.textContent = `${res.readingScore} / 10`;
+
+        const alertBox = document.getElementById('protocolAlertBox');
+        if (alertBox) {
+          const alerts = [res.boundaryNotice, res.retestNotice].filter(Boolean);
+          if (alerts.length > 0) {
+            alertBox.innerHTML = alerts.map(a => `<div style="margin-bottom:4px;">• ${escapeHtml(a)}</div>`).join('');
+            alertBox.classList.remove('hidden');
+          } else {
+            alertBox.classList.add('hidden');
+          }
+        }
+
+        const specialBox = document.getElementById('specialReadinessBox');
+        if (specialBox) {
+          if (res.formCode === 'D') {
+            const gStatus = res.grammarScore >= 13 ? '중학 문법 완성 (13개 이상)' : res.grammarScore >= 10 ? '일부 문법 보완 필요 (10~12개)' : '중학 문법 재정리 필요 (9개 이하)';
+            const hStatus = res.vrScore >= 20 ? '고등 과정 시작 가능 (어휘+독해 20개 이상)' : '고등 진입 전 어휘·독해 보강 필요 (19개 이하)';
+            specialBox.innerHTML = `
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:10px;">
+                <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:10px;padding:10px;">
+                  <div style="font-size:11px;font-weight:700;color:#4338CA;">D형 전용 · 중학 문법 완성도 (${res.grammarScore}/15)</div>
+                  <div style="font-size:13px;font-weight:800;color:#1E1B4B;margin-top:2px;">${gStatus}</div>
+                </div>
+                <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px;">
+                  <div style="font-size:11px;font-weight:700;color:#047857;">D형 전용 · 고등 과정 준비도 (${res.vrScore}/25)</div>
+                  <div style="font-size:13px;font-weight:800;color:#064E3B;margin-top:2px;">${hStatus}</div>
+                </div>
+              </div>
+            `;
+          } else {
+            specialBox.innerHTML = `
+              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;color:#334155;">
+                <strong>${res.formLabel} (${res.courseName})</strong> 기준 평가입니다. 항목별 5문항 기준 4~5개 우수 · 3개 보통 · 2개 이하 보완으로 판정합니다.
+              </div>
+            `;
+          }
+        }
+
+        const subGrid = document.getElementById('subSkillGrid');
+        if (subGrid) {
+          subGrid.innerHTML = res.subGroups.map(sg => {
+            const badgeCls = sg.tier === '우수' ? 'badge-good' : sg.tier === '보통' ? 'badge-mid' : 'badge-weak';
+            return `
+              <div style="border:1px solid var(--border-light);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:11px;color:var(--text-light);">${sg.domain}</div>
+                  <div style="font-size:12px;font-weight:700;">${sg.name}</div>
+                </div>
+                <div style="text-align:right;">
+                  <span class="${badgeCls}" style="font-size:11px;padding:2px 7px;border-radius:999px;font-weight:700;">${sg.tier}</span>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${sg.correct}/${sg.total}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const teacherTableBody = document.getElementById('teacherItemsTableBody');
+        if (teacherTableBody) {
+          const rowsToShow = showWrongOnly ? res.itemDetails.filter(it => !it.isCorrect) : res.itemDetails;
+          teacherTableBody.innerHTML = rowsToShow.length === 0
+            ? '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--text-light);">표시할 문항이 없습니다.</td></tr>'
+            : rowsToShow.map(it => `
+              <tr style="background:${it.isCorrect ? '#FFFFFF' : '#FFF1F2'};">
+                <td style="font-weight:700;">${it.num}</td>
+                <td>${it.domain}</td>
+                <td style="font-weight:700;color:${it.isCorrect ? '#166534' : '#9F1239'};">${it.studentAns || '빈칸'}</td>
+                <td style="font-weight:700;">${it.answerText}</td>
+                <td><span style="font-weight:800;color:${it.isCorrect ? '#16A34A' : '#E11D48'};">${it.isCorrect ? 'O' : 'X'}</span></td>
+                <td style="font-size:12px;"><strong>[${it.tag}]</strong> ${escapeHtml(it.note)}</td>
+              </tr>
+            `).join('');
+        }
+
+        renderParentReport(student, res);
+        const teacherPrintEl = document.getElementById('teacherPrintContainer');
+        if (teacherPrintEl) {
+          teacherPrintEl.innerHTML = buildTeacherPrintHtml();
+        }
+      }
+
+      function renderParentReport(student, res) {
+        const p1 = document.getElementById('reportPage1');
+        const p2 = document.getElementById('reportPage2');
+        if (!p1 || !p2) return;
+
+        const weakList = res.subGroups.filter(s => s.tier === '보완').map(s => s.name);
+        const strongList = res.subGroups.filter(s => s.tier === '우수').map(s => s.name);
+        const stageRoadmapHtml = ACADEMY_STAGES.map(st => {
+          const isCurrent = st.num === res.stageNum;
+          return `
+            <div style="border:2px solid ${isCurrent ? '#4F46E5' : '#E2E8F0'};background:${isCurrent ? '#EEF2FF' : '#F8FAFC'};border-radius:10px;padding:8px 6px;text-align:center;">
+              <div style="font-size:11px;font-weight:${isCurrent ? '900' : '600'};color:${isCurrent ? '#3730A3' : '#64748B'};">${st.label}</div>
+              ${isCurrent ? '<div style="font-size:10px;font-weight:800;color:#4F46E5;margin-top:3px;">▲ 현재 위치</div>' : ''}
+            </div>
+          `;
+        }).join('');
+
+        p1.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1E293B;padding-bottom:10px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#4F46E5;">NEW YORK ENGLISH DIAGNOSTIC REPORT</div>
+              <h1 style="margin:2px 0 0;font-size:21px;font-weight:900;color:#0F172A;">뉴욕영어 진단평가 학부모 리포트 (${res.formLabel})</h1>
+            </div>
+            <div style="text-align:right;font-size:12px;color:#334155;">
+              <div><strong>이름:</strong> ${escapeHtml(student.name)} (${escapeHtml(student.school)} · ${escapeHtml(student.grade)})</div>
+              <div><strong>반/구분:</strong> ${escapeHtml(student.className)} · ${escapeHtml(student.examType)} | <strong>응시일:</strong> ${escapeHtml(student.testDate)}</div>
+            </div>
+          </div>
+
+          <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:14px;padding:14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:12px;color:#475569;font-weight:700;">종합 도달 수준 (${res.courseName} 기준)</div>
+              <div style="font-size:22px;font-weight:900;color:#3730A3;margin-top:2px;">${res.levelTitle}</div>
+              <div style="font-size:12px;color:#64748B;margin-top:4px;">본 평가는 석차 산출이 아닌 현재 학습 단계와 보완 영역을 확인하는 진단평가입니다.</div>
+            </div>
+            <div style="text-align:center;background:#FFFFFF;border:2px solid #4F46E5;border-radius:12px;padding:10px 18px;">
+              <div style="font-size:11px;color:#64748B;font-weight:700;">총 맞힌 문항</div>
+              <div style="font-size:24px;font-weight:900;color:#0F172A;">${res.totalScore} <span style="font-size:13px;color:#64748B;">/ 40</span></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:800;color:#0F172A;margin-bottom:8px;">우리 아이는 어디쯤 와 있을까요? (뉴욕영어 6단계 진도 지도)</div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;">${stageRoadmapHtml}</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:800;color:#0F172A;margin-bottom:8px;">영역별 성취 결과</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+              <div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px;">
+                <div style="font-size:12px;color:#475569;font-weight:700;">I. 어휘력 (Vocabulary)</div>
+                <div style="font-size:18px;font-weight:900;margin-top:4px;">${res.vocabScore} / 15문항</div>
+              </div>
+              <div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px;">
+                <div style="font-size:12px;color:#475569;font-weight:700;">II. 문법 활용 (Grammar)</div>
+                <div style="font-size:18px;font-weight:900;margin-top:4px;">${res.grammarScore} / 15문항</div>
+              </div>
+              <div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px;">
+                <div style="font-size:12px;color:#475569;font-weight:700;">III. 독해 사고력 (Reading)</div>
+                <div style="font-size:18px;font-weight:900;margin-top:4px;">${res.readingScore} / 10문항</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:12px;">
+              <div style="font-size:13px;font-weight:800;color:#166534;margin-bottom:4px;">강점 영역 (우수 판정)</div>
+              <div style="font-size:12px;color:#14532D;line-height:1.5;">
+                ${strongList.length > 0 ? strongList.join(', ') : '전 영역이 고르게 발달 중입니다.'}
+              </div>
+            </div>
+            <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:10px;padding:12px;">
+              <div style="font-size:13px;font-weight:800;color:#9F1239;margin-bottom:4px;">우선 보완 영역 (보완 판정)</div>
+              <div style="font-size:12px;color:#881337;line-height:1.5;">
+                ${weakList.length > 0 ? weakList.join(', ') : '뚜렷한 취약 항목 없이 안정적입니다.'}
+              </div>
+            </div>
+          </div>
+          <div style="position:absolute;bottom:10mm;right:14mm;font-size:11px;color:#94A3B8;">뉴욕영어 진단평가 리포트 · 1 / 2쪽</div>
+        `;
+
+        const historyRecords = readRecords()
+          .filter(r => r.student && r.student.name === student.name)
+          .slice(0, 5);
+
+        p2.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1E293B;padding-bottom:8px;margin-bottom:14px;">
+            <h2 style="margin:0;font-size:17px;font-weight:900;color:#0F172A;">세부 평가 항목 분석 및 향후 학습 안내 (${escapeHtml(student.name)})</h2>
+            <span style="font-size:12px;color:#64748B;">${res.formLabel} · ${escapeHtml(student.testDate)}</span>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;">세부 평가 항목별 성취도 (우수 · 보통 · 보완)</div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="border:1px solid #CBD5E1;padding:6px;text-align:left;">영역</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;text-align:left;">세부 평가 항목</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;text-align:center;width:90px;">성취 단계</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${res.subGroups.map(sg => `
+                  <tr>
+                    <td style="border:1px solid #CBD5E1;padding:6px;">${sg.domain}</td>
+                    <td style="border:1px solid #CBD5E1;padding:6px;font-weight:700;">${sg.name}</td>
+                    <td style="border:1px solid #CBD5E1;padding:6px;text-align:center;font-weight:800;color:${sg.tier === '우수' ? '#166534' : sg.tier === '보통' ? '#1E40AF' : '#9F1239'};">${sg.tier}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:800;color:#1E3A8A;margin-bottom:6px;">맞춤 학습 로드맵 안내</div>
+            <div style="font-size:12px;color:#1E40AF;line-height:1.6;">
+              • 현재 학생은 <strong>${res.levelTitle}</strong> 단계에 위치해 있으며, 학원 정규 진도 중 <strong>${ACADEMY_STAGES[res.stageNum - 1]?.label || ''}</strong> 과정을 중심으로 학습을 이어갑니다.<br/>
+              • ${weakList.length > 0 ? `<strong>[${weakList.join(', ')}]</strong> 항목은 정규 수업 중 유사 예문과 개념 복습을 통해 집중 보완할 예정입니다.` : '전반적인 이해도가 안정적이므로 다음 단계 심화 어휘와 긴 지문 독해 훈련을 병행합니다.'}
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;">누적 진단평가 성장 기록</div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="border:1px solid #CBD5E1;padding:6px;">응시일</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;">시험지</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;">총점</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;">도달 수준</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${historyRecords.length === 0
+                  ? `<tr><td style="border:1px solid #CBD5E1;padding:6px;text-align:center;">${escapeHtml(student.testDate)}</td><td style="border:1px solid #CBD5E1;padding:6px;text-align:center;">${res.formLabel}</td><td style="border:1px solid #CBD5E1;padding:6px;text-align:center;">${res.totalScore}/40</td><td style="border:1px solid #CBD5E1;padding:6px;text-align:center;">${res.levelTitle}</td></tr>`
+                  : historyRecords.map(hr => `
+                    <tr>
+                      <td style="border:1px solid #CBD5E1;padding:6px;text-align:center;">${escapeHtml(hr.student.testDate)}</td>
+                      <td style="border:1px solid #CBD5E1;padding:6px;text-align:center;">${hr.formCode || 'D'}형(가)</td>
+                      <td style="border:1px solid #CBD5E1;padding:6px;text-align:center;">${hr.totalScore}/40</td>
+                      <td style="border:1px solid #CBD5E1;padding:6px;text-align:center;">${escapeHtml(hr.levelTitle)}</td>
+                    </tr>
+                  `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="position:absolute;bottom:10mm;right:14mm;font-size:11px;color:#94A3B8;">뉴욕영어 진단평가 리포트 · 2 / 2쪽</div>
+        `;
+      }
+
+      function buildTeacherPrintHtml() {
+        const student = getStudentMeta();
+        const res = evaluateStudent();
+        const wrongItems = res.itemDetails.filter(it => !it.isCorrect);
+        const dTypeReadinessRow = res.formCode === 'D'
+          ? `<strong>중학문법/고등준비:</strong> ${res.grammarScore}/15 · ${res.vrScore}/25`
+          : `<strong>과정/판정수준:</strong> ${res.courseName} · ${res.levelTitle}`;
+
+        return `
+          <div style="font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#0F172A;padding:6mm;">
+            <div style="border-bottom:2px solid #9F1239;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <span style="background:#FFE4E6;color:#9F1239;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">교사 전용 · 외부 유출 금지</span>
+                <h2 style="margin:4px 0 0;font-size:18px;font-weight:900;">뉴욕영어 진단평가 교사용 채점 · 정오표 (${res.formLabel})</h2>
+              </div>
+              <div style="text-align:right;font-size:12px;">
+                <div><strong>학생:</strong> ${escapeHtml(student.name)} (${escapeHtml(student.school)} · ${escapeHtml(student.grade)} · ${escapeHtml(student.className)})</div>
+                <div><strong>응시일:</strong> ${escapeHtml(student.testDate)} | <strong>총점:</strong> ${res.totalScore}/40 (${res.levelTitle})</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;font-size:11px;">
+              <div style="border:1px solid #CBD5E1;padding:6px 8px;border-radius:6px;"><strong>어휘 (1~15):</strong> ${res.vocabScore} / 15</div>
+              <div style="border:1px solid #CBD5E1;padding:6px 8px;border-radius:6px;"><strong>문법 (16~30):</strong> ${res.grammarScore} / 15</div>
+              <div style="border:1px solid #CBD5E1;padding:6px 8px;border-radius:6px;"><strong>독해 (31~40):</strong> ${res.readingScore} / 10</div>
+              <div style="border:1px solid #CBD5E1;padding:6px 8px;border-radius:6px;">${dTypeReadinessRow}</div>
+            </div>
+
+            <h3 style="margin:0 0 6px;font-size:13px;font-weight:800;">1~40번 문항별 학생 답안 · 정답 · 정오(O/X)</h3>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:14px;font-size:11px;">
+              ${res.itemDetails.map(it => `
+                <div style="border:1px solid ${it.isCorrect ? '#BBF7D0' : '#FECDD3'};background:${it.isCorrect ? '#F0FDF4' : '#FFF1F2'};padding:4px 6px;border-radius:5px;display:flex;justify-content:space-between;">
+                  <span><strong>${it.num}번</strong></span>
+                  <span>학생:${it.studentAns || '-'} / 답:${it.answer} <strong style="color:${it.isCorrect ? '#166534' : '#9F1239'};">${it.isCorrect ? 'O' : 'X'}</strong></span>
+                </div>
+              `).join('')}
+            </div>
+
+            <h3 style="margin:0 0 6px;font-size:13px;font-weight:800;">오답 및 미응답 문항 상세 개념 분석 (${wrongItems.length}문항)</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="border:1px solid #CBD5E1;padding:5px;width:44px;">번호</th>
+                  <th style="border:1px solid #CBD5E1;padding:5px;width:54px;">영역</th>
+                  <th style="border:1px solid #CBD5E1;padding:5px;width:62px;">학생답</th>
+                  <th style="border:1px solid #CBD5E1;padding:5px;width:90px;">정답</th>
+                  <th style="border:1px solid #CBD5E1;padding:5px;width:110px;">개념</th>
+                  <th style="border:1px solid #CBD5E1;padding:5px;">지도 포인트</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${wrongItems.length === 0
+                  ? '<tr><td colspan="6" style="border:1px solid #CBD5E1;padding:8px;text-align:center;">오답 문항이 없습니다.</td></tr>'
+                  : wrongItems.map(it => `
+                    <tr>
+                      <td style="border:1px solid #CBD5E1;padding:4px 6px;"><strong>${it.num}</strong></td>
+                      <td style="border:1px solid #CBD5E1;padding:4px 6px;">${it.domain}</td>
+                      <td style="border:1px solid #CBD5E1;padding:4px 6px;color:#9F1239;font-weight:700;">${it.studentAns || '빈칸'}</td>
+                      <td style="border:1px solid #CBD5E1;padding:4px 6px;font-weight:700;">${it.answerText}</td>
+                      <td style="border:1px solid #CBD5E1;padding:4px 6px;">${it.tag}</td>
+                      <td style="border:1px solid #CBD5E1;padding:4px 6px;">${it.note}</td>
+                    </tr>
+                  `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // ===================================================================
+      // 6. PRINTER & SAVE-AS-PDF EXECUTION (PARENT & TEACHER)
+      // ===================================================================
+      function buildStandaloneDocumentHtml(mode) {
+        updateAllDiagnostics();
+        const student = getStudentMeta();
+        const cfg = getActiveForm();
+        const styles = document.querySelector('style')?.innerHTML || '';
+        const bodyHtml = mode === 'teacher'
+          ? buildTeacherPrintHtml()
+          : (document.getElementById('reportPage1').outerHTML + document.getElementById('reportPage2').outerHTML);
+        const docLabel = mode === 'teacher' ? '교사용채점표' : '학부모리포트';
+        const safeTitle = `뉴욕영어_${docLabel}_${cfg.code}형_${escapeHtml(student.name)}_${escapeHtml(student.testDate)}`;
+
+        return [
+          '<!DOCTYPE html>',
+          '<html lang="ko">',
+          '<head>',
+          '<meta charset="UTF-8" />',
+          `<title>${safeTitle}</title>`,
+          `<style>${styles}\n@page { size: A4 portrait; margin: 0; }\nbody { background: #fff !important; padding: 0 !important; margin: 0 !important; }\n.print-top-bar { background: #1E293B; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; font-family: sans-serif; font-size: 13px; }\n.print-top-bar button { background: #4F46E5; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }\n@media print { .print-top-bar { display: none !important; } }\n.a4-sheet { box-shadow: none !important; border: none !important; margin: 0 auto !important; page-break-after: always; }\n.a4-sheet:last-child { page-break-after: auto; }</style>`,
+          '</head>',
+          '<body onload="setTimeout(function(){ window.focus(); window.print(); }, 250);">',
+          `<div class="print-top-bar"><span><strong>${safeTitle}</strong> — 인쇄 창이 자동으로 열리지 않으면 우측 버튼을 누르세요.</span><button type="button" onclick="window.print()">🖨️ 프린터 인쇄 / PDF 저장</button></div>`,
+          bodyHtml,
+          '</body>',
+          '</html>'
+        ].join('\n');
+      }
+
+      function downloadPrintableHtmlFile(mode) {
+        const student = getStudentMeta();
+        const cfg = getActiveForm();
+        const docLabel = mode === 'teacher' ? '교사용채점표' : '학부모리포트';
+        const filename = `뉴욕영어_${docLabel}_${cfg.code}형_${student.name}_${student.testDate}.html`;
+        const htmlContent = buildStandaloneDocumentHtml(mode);
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast(`인쇄용 파일(${filename})을 내려받았습니다. 파일을 더블클릭해 열면 즉시 프린터로 인쇄됩니다.`, 'green');
+      }
+
+      function triggerPrintMode(mode) {
+        ensurePrintButtonsEnabled();
+        updateAllDiagnostics();
+        const student = getStudentMeta();
+        const cfg = getActiveForm();
+        const originalTitle = document.title;
+
+        document.body.classList.remove('print-mode-parent', 'print-mode-teacher');
+
+        if (mode === 'teacher') {
+          document.body.classList.add('print-mode-teacher');
+          const teacherPrintEl = document.getElementById('teacherPrintContainer');
+          if (teacherPrintEl) teacherPrintEl.innerHTML = buildTeacherPrintHtml();
+          document.title = `뉴욕영어_교사용채점표_${cfg.code}형_${student.name}_${student.testDate}`;
+        } else {
+          switchTab('parent');
+          document.body.classList.add('print-mode-parent');
+          document.title = `뉴욕영어_학부모리포트_${cfg.code}형_${student.name}_${student.testDate}`;
+        }
+
+        const cleanupAfterPrint = () => {
+          document.title = originalTitle;
+          document.body.classList.remove('print-mode-parent', 'print-mode-teacher');
+          window.removeEventListener('afterprint', cleanupAfterPrint);
+        };
+        window.addEventListener('afterprint', cleanupAfterPrint);
+
+        // Detect if running inside a sandboxed preview iframe (where window.print() is silently blocked without allow-modals)
+        let isSandboxedIframe = false;
+        try {
+          isSandboxedIframe = window.self !== window.top;
+        } catch (e) {
+          isSandboxedIframe = true;
+        }
+
+        // 1. Always attempt direct host printer call first
+        let printCalled = false;
+        try {
+          if (typeof window.print === 'function') {
+            window.print();
+            printCalled = true;
+          }
+        } catch (err) {
+          printCalled = false;
+        }
+
+        // 2. If inside a sandboxed preview iframe or window.print() failed, immediately open a clean standalone tab with auto-print
+        if (isSandboxedIframe || !printCalled) {
+          cleanupAfterPrint();
+          openStandalonePrintWindow(mode);
+          return;
+        }
+
+        showToast(
+          mode === 'teacher'
+            ? `[${cfg.label}] 교사용 채점·정오표 인쇄 대화상자를 실행했습니다.`
+            : `[${cfg.label}] 학부모 리포트(A4 2쪽) 인쇄 대화상자를 실행했습니다.`,
+          'green'
+        );
+
+        setTimeout(cleanupAfterPrint, 3000);
+      }
+
+      function openStandalonePrintWindow(mode) {
+        ensurePrintButtonsEnabled();
+        const popupDoc = buildStandaloneDocumentHtml(mode);
+
+        // Method A: Open via Blob URL in a fresh top-level browser tab (escapes iframe sandbox print restrictions)
+        try {
+          const blob = new Blob([popupDoc], { type: 'text/html;charset=utf-8' });
+          const blobUrl = URL.createObjectURL(blob);
+          const openedTab = window.open(blobUrl, '_blank');
+          if (openedTab) {
+            showToast('새 브라우저 탭에서 인쇄 창을 열었습니다. (호스트 컴퓨터 프린터와 바로 연결됩니다)', 'green');
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+            return;
+          }
+        } catch (e) {}
+
+        // Method B: Named window.open fallback
+        try {
+          const win = window.open('', '_blank', 'width=920,height=1100');
+          if (win && win.document) {
+            win.document.open();
+            win.document.write(popupDoc);
+            win.document.close();
+            showToast('새 창에서 인쇄 대화상자를 실행했습니다.', 'green');
+            return;
+          }
+        } catch (e) {}
+
+        // Method C: If popup blocker prevented new tabs, automatically download the standalone auto-printing HTML file
+        downloadPrintableHtmlFile(mode);
+      }
+
+      async function resizeImageToBase64(file, maxDim) {
+        if (typeof createImageBitmap === 'function') {
+          try {
+            const bitmap = await createImageBitmap(file);
+            let w = bitmap.width;
+            let h = bitmap.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(bitmap, 0, 0, w, h);
+            if (typeof bitmap.close === 'function') bitmap.close();
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            return { base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' };
+          } catch (e) {
+            // Fall back to FileReader + Image
+          }
+        }
+
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+              resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+            };
+            img.onerror = () => reject(new Error('이미지 디코딩 실패 (JPG 또는 PNG로 변환 후 다시 시도해 주세요)'));
+            img.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error('파일 읽기 실패'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function callGeminiOcr(base64Data, mimeType) {
+        const apiKey = getEffectiveApiKey(); // Empty string uses Canvas runtime key automatically
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const prompt = [
+          '이 이미지는 뉴욕영어 진단평가 답안지(A형, B형, C형, 또는 D형)입니다.',
+          '상단 표의 반(className), 이름(studentName), 학교(school), 학년(grade), 응시일(examDate, YYYY-MM-DD 형식), 시험지 유형(form: "A", "B", "C", 또는 "D")과 1번부터 40번까지의 손글씨 숫자 답(1~5)을 정확히 추출하세요.',
+          '채점 규칙: 빈칸이거나 두 개 이상 적었거나 판독 불가한 문항은 0으로 표시하세요. 두 줄을 긋고 옆에 다시 쓴 답은 고친 숫자를 넣으세요. ①~⑤ 기호로 적은 경우 해당 숫자(1~5)로 변환하세요.',
+          '손글씨 1과 7, 3과 5, 4와 9처럼 헷갈리거나 고쳐 쓴 문항 번호는 uncertainQuestions 배열에 넣으세요.',
+          'answers 배열은 반드시 1번부터 40번까지 순서대로 정확히 40개의 정수(0~5)를 포함해야 합니다.'
+        ].join('\n');
+
+        const payload = {
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Data
+                }
+              }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                form: { type: 'STRING' },
+                studentName: { type: 'STRING' },
+                school: { type: 'STRING' },
+                grade: { type: 'STRING' },
+                className: { type: 'STRING' },
+                examDate: { type: 'STRING' },
+                answers: {
+                  type: 'ARRAY',
+                  items: { type: 'INTEGER' }
+                },
+                uncertainQuestions: {
+                  type: 'ARRAY',
+                  items: { type: 'INTEGER' }
+                }
+              },
+              required: ['form', 'answers', 'uncertainQuestions']
+            }
+          }
+        };
+
+        const delays = [1000, 2000, 4000];
+        let lastErr = null;
+
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+              if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+                await new Promise(r => setTimeout(r, delays[attempt]));
+                continue;
+              }
+              throw new Error(`OCR 서버 응답 오류 (${res.status})`);
+            }
+
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (!rawText) {
+              throw new Error('답안지 판독 결과가 비어 있습니다.');
+            }
+            const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+            return JSON.parse(cleanJson);
+          } catch (err) {
+            lastErr = err;
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+            }
+          }
+        }
+
+        throw lastErr || new Error('답안지 분석 연결에 실패했습니다.');
+      }
+
+      async function handleImageFile(file) {
+        if (!file) return;
+
+        const previewContainer = document.getElementById('photoPreviewContainer');
+        const previewImg = document.getElementById('previewImg');
+        const zoomModalImg = document.getElementById('zoomModalImg');
+        const loadingBox = document.getElementById('ocrLoadingBox');
+        const statusBanner = document.getElementById('ocrStatusBanner');
+
+        if (uploadedImageUrl) {
+          URL.revokeObjectURL(uploadedImageUrl);
+          uploadedImageUrl = null;
+        }
+        uploadedImageUrl = URL.createObjectURL(file);
+
+        if (previewImg) previewImg.src = uploadedImageUrl;
+        if (zoomModalImg) zoomModalImg.src = uploadedImageUrl;
+        if (previewContainer) previewContainer.classList.remove('hidden');
+
+        if (loadingBox) loadingBox.classList.remove('hidden');
+        if (statusBanner) statusBanner.classList.add('hidden');
+
+        try {
+          const resized = await resizeImageToBase64(file, 1600);
+          const ocrResult = await callGeminiOcr(resized.base64, resized.mimeType);
+
+          const detectedForm = String(ocrResult?.form || '').trim().toUpperCase();
+          if (FORM_CONFIGS[detectedForm] && detectedForm !== currentForm) {
+            selectTestForm(detectedForm, { silent: true, preserveAnswers: true, keepPhoto: true });
+          }
+
+          if (ocrResult?.studentName) {
+            const nameEl = document.getElementById('studentName');
+            if (nameEl && !nameEl.value.trim()) nameEl.value = String(ocrResult.studentName).trim();
+          }
+          if (ocrResult?.school) {
+            const schoolEl = document.getElementById('studentSchool');
+            if (schoolEl && !schoolEl.value.trim()) schoolEl.value = String(ocrResult.school).trim();
+          }
+          if (ocrResult?.className) {
+            const classEl = document.getElementById('studentClass');
+            if (classEl && !classEl.value.trim()) classEl.value = String(ocrResult.className).trim();
+          }
+          if (ocrResult?.grade) {
+            const gradeEl = document.getElementById('studentGrade');
+            const rawGrade = String(ocrResult.grade).trim();
+            if (gradeEl && Array.from(gradeEl.options).some(o => o.value === rawGrade)) {
+              gradeEl.value = rawGrade;
+            }
+          }
+          if (ocrResult?.examDate && /^\d{4}-\d{2}-\d{2}$/.test(String(ocrResult.examDate).trim())) {
+            const dateEl = document.getElementById('testDate');
+            if (dateEl) dateEl.value = String(ocrResult.examDate).trim();
+          }
+
+          const rawAnswers = Array.isArray(ocrResult?.answers) ? ocrResult.answers : [];
+          studentAnswers = new Array(40).fill(0).map((_, idx) => {
+            const val = parseInt(rawAnswers[idx], 10);
+            return val >= 1 && val <= 5 ? val : 0;
+          });
+
+          uncertainQuestions.clear();
+          const rawUncertain = Array.isArray(ocrResult?.uncertainQuestions) ? ocrResult.uncertainQuestions : [];
+          rawUncertain.forEach(q => {
+            const num = parseInt(q, 10);
+            if (num >= 1 && num <= 40) uncertainQuestions.add(num);
+          });
+
+          renderAnswerGrid();
+          updateAllDiagnostics();
+
+          const recognizedCount = studentAnswers.filter(v => v > 0).length;
+          const uncertainCount = uncertainQuestions.size;
+
+          if (statusBanner) {
+            statusBanner.style.background = '#ECFDF5';
+            statusBanner.style.border = '1px solid #A7F3D0';
+            statusBanner.style.color = '#065F46';
+            statusBanner.innerHTML = `
+              <strong>✅ 답안지 자동 판독 완료 (${getActiveForm().label})</strong>: 총 <strong>${recognizedCount}/40문항</strong> 입력됨.
+              ${uncertainCount > 0 ? `<br/>⚠️ 주황색 <strong>[확인]</strong> 표시된 <strong>${uncertainCount}개 문항</strong>(${Array.from(uncertainQuestions).join(', ')}번)은 원본 사진과 대조해 주세요.` : '<br/>원본 답안지와 최종 대조 후 저장해 주세요.'}
+            `;
+            statusBanner.classList.remove('hidden');
+          }
+          showToast(`답안지 판독 완료: ${recognizedCount}/40문항이 자동 입력되었습니다.`, 'green');
+        } catch (err) {
+          if (statusBanner) {
+            statusBanner.style.background = '#FFFBEB';
+            statusBanner.style.border = '1px solid #FDE68A';
+            statusBanner.style.color = '#92400E';
+            statusBanner.innerHTML = `
+              <strong>⚠️ 자동 판독 안내:</strong> ${escapeHtml(err?.message || '이미지를 분석할 수 없습니다.')}<br/>
+              아래 원본 사진 미리보기를 보면서 왼쪽 입력칸에 직접 번호를 입력해 주세요.
+            `;
+            statusBanner.classList.remove('hidden');
+          }
+          showToast('자동 판독에 실패하여 수동 입력 모드로 전환되었습니다.', 'orange');
+        } finally {
+          if (loadingBox) loadingBox.classList.add('hidden');
+        }
+      }
+
+      function removeUploadedPhoto() {
+        if (uploadedImageUrl) {
+          URL.revokeObjectURL(uploadedImageUrl);
+          uploadedImageUrl = null;
+        }
+        const previewContainer = document.getElementById('photoPreviewContainer');
+        const statusBanner = document.getElementById('ocrStatusBanner');
+        const camInp = document.getElementById('cameraInput');
+        const upInp = document.getElementById('uploadInput');
+        if (previewContainer) previewContainer.classList.add('hidden');
+        if (statusBanner) statusBanner.classList.add('hidden');
+        if (camInp) camInp.value = '';
+        if (upInp) upInp.value = '';
+      }
+
+      // ===================================================================
+      // 8. SAVE / LOAD / DELETE RECORDS & DIAGNOSTICS
+      // ===================================================================
+      function saveCurrentRecord() {
+        const student = getStudentMeta();
+        if (!student.name || student.name === '미입력 학생') {
+          showToast('학생 이름을 입력한 후 저장해 주세요.', 'orange');
+          document.getElementById('studentName')?.focus();
+          return;
+        }
+        const res = evaluateStudent();
+        const records = readRecords();
+        const recordObj = {
+          id: currentRecordId || ('rec_' + Date.now()),
+          formCode: res.formCode,
+          student,
+          answers: [...studentAnswers],
+          totalScore: res.totalScore,
+          levelTitle: res.levelTitle,
+          updatedAt: new Date().toISOString()
+        };
+
+        const existingIdx = records.findIndex(r => r.id === recordObj.id);
+        if (existingIdx >= 0) records[existingIdx] = recordObj;
+        else records.unshift(recordObj);
+
+        currentRecordId = recordObj.id;
+        const persisted = writeRecords(records);
+        updateRecordBadge();
+        updateAllDiagnostics();
+
+        if (persisted) {
+          showToast(`저장 완료 (초록색 확인): ${student.name} 학생 [${res.formLabel}] ${res.totalScore}점 (${res.levelTitle})`, 'green');
+        } else {
+          showToast(`임시 보관됨 (주황색 안내): 브라우저 저장소가 제한되어 현재 세션에 보관되었습니다.`, 'orange');
+        }
+      }
+
+      function openRecordsModal() {
+        const records = readRecords();
+        const container = document.getElementById('recordsListContainer');
+        if (container) {
+          if (records.length === 0) {
+            container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-light);font-size:13px;">저장된 채점 기록이 없습니다.</div>`;
+          } else {
+            container.innerHTML = records.map(r => {
+              const fCfg = FORM_CONFIGS[r.formCode || 'D'] || FORM_CONFIGS.D;
+              return `
+                <div style="border:1px solid var(--border-light);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <strong style="font-size:14px;">${escapeHtml(r.student.name)}</strong>
+                      <span class="badge-form" style="font-size:11px;">${fCfg.label}</span>
+                      <span style="font-size:12px;color:var(--text-light);">${escapeHtml(r.student.grade)} · ${escapeHtml(r.student.className)}</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+                      응시일: ${escapeHtml(r.student.testDate)} | 총점: <strong>${r.totalScore}/40</strong> (${escapeHtml(r.levelTitle)})
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" data-action="load-record" data-id="${r.id}" class="btn btn-sm btn-indigo">불러오기</button>
+                    <button type="button" data-action="delete-record" data-id="${r.id}" class="btn btn-sm btn-rose-soft">삭제</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+        document.getElementById('recordsModal')?.classList.remove('hidden');
+      }
+
+      function loadRecordById(id) {
+        const record = readRecords().find(r => r.id === id);
+        if (!record) return;
+        currentRecordId = record.id;
+        selectTestForm(record.formCode || 'D', { silent: true, preserveAnswers: true, keepPhoto: true });
+        document.getElementById('studentName').value = record.student.name || '';
+        document.getElementById('studentSchool').value = record.student.school === '-' ? '' : (record.student.school || '');
+        document.getElementById('studentClass').value = record.student.className === '-' ? '' : (record.student.className || '');
+        document.getElementById('studentGrade').value = record.student.grade || getActiveForm().defaultGrade;
+        document.getElementById('testDate').value = record.student.testDate || '';
+        document.getElementById('examType').value = record.student.examType || '정기평가';
+        studentAnswers = Array.isArray(record.answers) && record.answers.length === 40
+          ? [...record.answers]
+          : new Array(40).fill(0);
+        uncertainQuestions.clear();
+        renderAnswerGrid();
+        updateAllDiagnostics();
+        document.getElementById('recordsModal')?.classList.add('hidden');
+        showToast(`${record.student.name} 학생의 [${getActiveForm().label}] 기록을 불러왔습니다.`, 'green');
+      }
+
+      function requestDeleteRecord(id) {
+        const list = readRecords().filter(r => r.id !== id);
+        writeRecords(list);
+        if (currentRecordId === id) currentRecordId = null;
+        updateRecordBadge();
+        openRecordsModal();
+        updateAllDiagnostics();
+        showToast('선택한 기록이 삭제되었습니다.', 'green');
+      }
+
+      function startNewStudent() {
+        currentRecordId = null;
+        studentAnswers = new Array(40).fill(0);
+        uncertainQuestions.clear();
+        activeQuestionNum = 1;
+        document.getElementById('studentName').value = '';
+        document.getElementById('studentSchool').value = '';
+        document.getElementById('studentClass').value = '';
+        document.getElementById('studentGrade').value = getActiveForm().defaultGrade;
+        document.getElementById('testDate').value = new Date().toISOString().slice(0, 10);
+        removeUploadedPhoto();
+        renderAnswerGrid();
+        updateAllDiagnostics();
+        showToast('새 학생 입력 화면이 준비되었습니다.', 'green');
+      }
+
+      function fillSampleAnswers() {
+        const cfg = getActiveForm();
+        studentAnswers = cfg.questions.map((q, idx) => {
+          if (idx % 4 === 3) return (q.answer % 5) + 1;
+          return q.answer;
+        });
+        uncertainQuestions.clear();
+        renderAnswerGrid();
+        updateAllDiagnostics();
+        showToast(`${cfg.label} 예시 답안(30/40점)이 입력되었습니다.`, 'green');
+      }
+
+      function runDiagnosticsCheck(showFeedback) {
+        const container = document.getElementById('diagnosticsList');
+        if (!container) return;
+
+        let storageOk = false;
+        try {
+          localStorage.setItem('__ny_probe__', '1');
+          localStorage.removeItem('__ny_probe__');
+          storageOk = true;
+        } catch (e) {}
+
+        const formsOk = ['A', 'B', 'C', 'D'].every(k => FORM_CONFIGS[k]?.questions?.length === 40);
+        const printBtnsOk = ['btnPrintTeacher', 'btnPrintParent', 'btnPrintPopup'].every(id => {
+          const b = document.getElementById(id);
+          return b && !b.disabled;
+        });
+        const hasApiKey = Boolean(getEffectiveApiKey());
+
+        const items = [
+          {
+            label: 'A·B·C·D형 40문항 정답 및 평가 기준 데이터',
+            ok: formsOk,
+            detail: formsOk ? 'A형·B형·C형·D형 각 40문항(총 160문항) 정상 로드됨' : '문항 데이터 누락 감지'
+          },
+          {
+            label: '프린터 및 PDF 저장 출력 엔진 (A·B·C·D형 공용)',
+            ok: printBtnsOk && typeof window.print === 'function',
+            detail: printBtnsOk ? '학부모 리포트(A4 2쪽) · 교사용 정오표 · 새 창 인쇄 모두 활성화됨' : '인쇄 버튼 상태 확인 필요'
+          },
+          {
+            label: '브라우저 로컬 저장소 (학생 기록 보관)',
+            ok: storageOk,
+            detail: storageOk ? 'localStorage 정상 작동 (초록색 저장 지원)' : '저장소 제한됨 (세션 메모리 임시 보관 모드)'
+          },
+          {
+            label: '답안지 사진 AI OCR 자동 판독 연결',
+            ok: true,
+            detail: hasApiKey
+              ? '사용자 지정 Gemini API 키 연결됨 (gemini-3-flash-preview)'
+              : '기본 내장 Gemini Vision OCR 엔진 활성 (gemini-3-flash-preview · 별도 키 불필요)'
+          }
+        ];
+
+        container.innerHTML = items.map(it => `
+          <div style="border:1px solid ${it.ok ? '#BBF7D0' : '#FDE68A'};background:${it.ok ? '#F0FDF4' : '#FFFBEB'};border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13px;color:#0F172A;">${it.label}</strong>
+              <span style="font-size:11px;font-weight:800;color:${it.ok ? '#166534' : '#92400E'};">${it.ok ? '정상 연결' : '안내'}</span>
+            </div>
+            <div style="font-size:12px;color:#475569;margin-top:3px;">${it.detail}</div>
+          </div>
+        `).join('');
+
+        if (showFeedback) {
+          showToast('연결 및 기능 자가 점검이 완료되었습니다.', 'green');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ===================================================================
+      // 9. UNIFIED EVENT DELEGATION & KEYBOARD SHORTCUTS
+      // ===================================================================
+      function handleDelegatedClick(e) {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+
+        const action = target.getAttribute('data-action');
+        switch (action) {
+          case 'select-form':
+            selectTestForm(target.getAttribute('data-form'));
+            break;
+          case 'open-diagnostics': {
+            const inp = document.getElementById('customApiKeyInput');
+            if (inp) inp.value = getEffectiveApiKey();
+            runDiagnosticsCheck(false);
+            document.getElementById('diagnosticsModal')?.classList.remove('hidden');
+            break;
+          }
+          case 'close-diagnostics':
+            document.getElementById('diagnosticsModal')?.classList.add('hidden');
+            break;
+          case 'recheck-diagnostics':
+            runDiagnosticsCheck(true);
+            break;
+          case 'save-api-key': {
+            const val = (document.getElementById('customApiKeyInput')?.value || '').trim();
+            try {
+              if (val) sessionStorage.setItem(API_SESSION_KEY, val);
+              else sessionStorage.removeItem(API_SESSION_KEY);
+            } catch (err) {}
+            runDiagnosticsCheck(true);
+            break;
+          }
+          case 'clear-api-key':
+            try { sessionStorage.removeItem(API_SESSION_KEY); } catch (err) {}
+            if (document.getElementById('customApiKeyInput')) document.getElementById('customApiKeyInput').value = '';
+            runDiagnosticsCheck(true);
+            break;
+          case 'open-records':
+            openRecordsModal();
+            break;
+          case 'close-records':
+            document.getElementById('recordsModal')?.classList.add('hidden');
+            break;
+          case 'load-record':
+            loadRecordById(target.getAttribute('data-id'));
+            break;
+          case 'delete-record':
+            requestDeleteRecord(target.getAttribute('data-id'));
+            break;
+          case 'new-student':
+            startNewStudent();
+            break;
+          case 'hide-toast':
+            hideToast();
+            break;
+          case 'trigger-camera':
+            document.getElementById('cameraInput')?.click();
+            break;
+          case 'trigger-upload':
+            document.getElementById('uploadInput')?.click();
+            break;
+          case 'remove-photo':
+            removeUploadedPhoto();
+            break;
+          case 'open-zoom':
+            if (uploadedImageUrl) {
+              currentZoom = 1;
+              const zImg = document.getElementById('zoomModalImg');
+              const zLbl = document.getElementById('zoomLabel');
+              if (zImg) zImg.style.transform = 'scale(1)';
+              if (zLbl) zLbl.textContent = '100%';
+              document.getElementById('imageZoomModal')?.classList.remove('hidden');
+            }
+            break;
+          case 'close-zoom':
+            document.getElementById('imageZoomModal')?.classList.add('hidden');
+            break;
+          case 'close-zoom-canvas':
+            if (e.target === target) {
+              document.getElementById('imageZoomModal')?.classList.add('hidden');
+            }
+            break;
+          case 'zoom-in':
+          case 'zoom-out':
+          case 'zoom-reset': {
+            if (action === 'zoom-in') currentZoom = Math.min(3, currentZoom + 0.25);
+            else if (action === 'zoom-out') currentZoom = Math.max(0.5, currentZoom - 0.25);
+            else currentZoom = 1;
+            const zImg = document.getElementById('zoomModalImg');
+            const zLbl = document.getElementById('zoomLabel');
+            if (zImg) zImg.style.transform = `scale(${currentZoom})`;
+            if (zLbl) zLbl.textContent = `${Math.round(currentZoom * 100)}%`;
+            break;
+          }
+          case 'fill-sample':
+            fillSampleAnswers();
+            break;
+          case 'clear-answers':
+            studentAnswers = new Array(40).fill(0);
+            uncertainQuestions.clear();
+            activeQuestionNum = 1;
+            renderAnswerGrid();
+            updateAllDiagnostics();
+            showToast('답안 40문항이 초기화되었습니다.', 'green');
+            break;
+          case 'jump-question': {
+            const qNum = parseInt(target.getAttribute('data-q'), 10) || 1;
+            activeQuestionNum = qNum;
+            document.querySelectorAll('.domain-tab-btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+            renderAnswerGrid();
+            const row = document.getElementById('qRow-' + qNum);
+            if (row) row.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            break;
+          }
+          case 'focus-row': {
+            const qNum = parseInt(target.getAttribute('data-q'), 10);
+            if (qNum && activeQuestionNum !== qNum) {
+              activeQuestionNum = qNum;
+              renderAnswerGrid();
+            }
+            break;
+          }
+          case 'pick-choice': {
+            e.stopPropagation();
+            const qNum = parseInt(target.getAttribute('data-q'), 10);
+            const choice = parseInt(target.getAttribute('data-choice'), 10);
+            setQuestionChoice(qNum, choice, false);
+            break;
+          }
+          case 'save-record':
+            saveCurrentRecord();
+            break;
+          case 'switch-tab':
+            switchTab(target.getAttribute('data-tab') || 'teacher');
+            break;
+          case 'print-teacher':
+            triggerPrintMode('teacher');
+            break;
+          case 'print-parent':
+            triggerPrintMode('parent');
+            break;
+          case 'print-popup':
+            openStandalonePrintWindow(currentTab === 'parent' ? 'parent' : 'teacher');
+            break;
+          case 'toggle-wrong-only': {
+            showWrongOnly = !showWrongOnly;
+            const btn = document.getElementById('wrongOnlyBtn');
+            if (btn) btn.textContent = showWrongOnly ? '전체 40문항 보기' : '오답 문항만 보기';
+            updateAllDiagnostics();
+            break;
+          }
+          case 'close-modal-backdrop':
+            if (e.target === target) {
+              target.classList.add('hidden');
+            }
+            break;
+        }
+      }
+
+      function handleKeyDown(e) {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key >= '1' && e.key <= '5') {
+          e.preventDefault();
+          setQuestionChoice(activeQuestionNum, parseInt(e.key, 10), true);
+          const nextRow = document.getElementById('qRow-' + activeQuestionNum);
+          if (nextRow) nextRow.scrollIntoView({ block: 'nearest' });
+        } else if (e.key === '0' || e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          setQuestionChoice(activeQuestionNum, 0, false);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (activeQuestionNum < 40) {
+            activeQuestionNum++;
+            renderAnswerGrid();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (activeQuestionNum > 1) {
+            activeQuestionNum--;
+            renderAnswerGrid();
+          }
+        }
+      }
+
+      // Expose global helpers
+      window.selectTestForm = (code) => selectTestForm(code);
+      window.printParentReport = () => triggerPrintMode('parent');
+      window.printTeacherAnswerSheet = () => triggerPrintMode('teacher');
+
+      // ===================================================================
+      // 10. INITIALIZATION
+      // ===================================================================
+      function initApp() {
+        const dateInp = document.getElementById('testDate');
+        if (dateInp && !dateInp.value) {
+          dateInp.value = new Date().toISOString().slice(0, 10);
+        }
+
+        document.addEventListener('click', handleDelegatedClick);
+        document.addEventListener('keydown', handleKeyDown);
+
+        ['studentName', 'studentSchool', 'studentGrade', 'studentClass', 'testDate', 'examType'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('input', updateAllDiagnostics);
+            el.addEventListener('change', updateAllDiagnostics);
+          }
+        });
+
+        const camInp = document.getElementById('cameraInput');
+        const upInp = document.getElementById('uploadInput');
+        const dropZone = document.getElementById('photoDropZone');
+
+        if (camInp) camInp.addEventListener('change', e => handleImageFile(e.target.files?.[0]));
+        if (upInp) upInp.addEventListener('change', e => handleImageFile(e.target.files?.[0]));
+
+        if (dropZone) {
+          dropZone.addEventListener('dragover', e => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+          });
+          dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+          dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleImageFile(e.dataTransfer?.files?.[0]);
+          });
+        }
+
+        updateRecordBadge();
+        selectTestForm('D', { silent: true, preserveAnswers: true, keepPhoto: true });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
